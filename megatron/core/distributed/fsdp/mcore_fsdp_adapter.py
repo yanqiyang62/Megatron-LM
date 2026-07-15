@@ -622,13 +622,9 @@ class FullyShardedDataParallelV2(_BaseDataParallel):
         if ddp_config.fsdp_double_buffer:
             raise ValueError("MFSDP v2 does not support fsdp_double_buffer.")
         if ddp_config.fsdp_db_use_persist_buf_on_alloc_fail:
-            raise ValueError(
-                "MFSDP v2 does not support fsdp_db_use_persist_buf_on_alloc_fail."
-            )
+            raise ValueError("MFSDP v2 does not support fsdp_db_use_persist_buf_on_alloc_fail.")
         if ddp_config.fsdp_all_gather_in_start_param_sync:
-            raise ValueError(
-                "MFSDP v2 does not support fsdp_all_gather_in_start_param_sync."
-            )
+            raise ValueError("MFSDP v2 does not support fsdp_all_gather_in_start_param_sync.")
         if ddp_config.nccl_ub:
             raise ValueError("MFSDP v2 does not support nccl_ub.")
         if ddp_config.disable_symmetric_registration:
