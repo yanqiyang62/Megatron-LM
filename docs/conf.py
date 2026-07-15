@@ -111,7 +111,12 @@ html_theme_options = {
     ],
     "public_docs_features": os.environ.get("SKIP_PUBLIC_DOCS_FEATURES", "false").lower() != "true",
 }
-html_extra_path = ["project.json", "versions1.json"]
+html_extra_path = [
+    "project.json",
+    "versions1.json",
+    "megatron-lm-project-guide.html",
+    "megatron-lm-project-analysis.html",
+]
 
 # Github links are now getting rate limited from the Github Actions
 linkcheck_ignore = [

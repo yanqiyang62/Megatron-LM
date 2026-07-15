@@ -1,0 +1,1157 @@
+<!doctype html>
+<!--
+  Copyright (c) 2026, NVIDIA CORPORATION. All rights reserved.
+  NVIDIA CORPORATION and its licensors retain all intellectual property
+  and proprietary rights in and to this software, related documentation
+  and any modifications thereto. Any use, reproduction, disclosure or
+  distribution of this software and related documentation without an express
+  license agreement from NVIDIA CORPORATION is strictly prohibited.
+-->
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Megatron-LM 与 Megatron Core 的项目结构、功能边界、运行流程、使用方法与学习路线。">
+  <title>Megatron-LM 项目全景指南</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07110f;
+      --bg-elevated: #0b1815;
+      --panel: rgba(14, 31, 27, 0.86);
+      --panel-strong: #10231e;
+      --panel-soft: #0c1c18;
+      --text: #edf7f2;
+      --muted: #9fb8ae;
+      --faint: #688178;
+      --line: rgba(150, 193, 177, 0.18);
+      --line-strong: rgba(150, 193, 177, 0.34);
+      --accent: #73e2a7;
+      --accent-strong: #3ecf8e;
+      --accent-soft: rgba(62, 207, 142, 0.12);
+      --cyan: #71d7e8;
+      --amber: #ffc76a;
+      --red: #ff8b8b;
+      --purple: #bca7ff;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+      --code: #06100d;
+      --sidebar: 286px;
+      --radius: 18px;
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f4f8f6;
+      --bg-elevated: #ffffff;
+      --panel: rgba(255, 255, 255, 0.92);
+      --panel-strong: #ffffff;
+      --panel-soft: #eef6f2;
+      --text: #14251f;
+      --muted: #516b60;
+      --faint: #71877e;
+      --line: rgba(21, 69, 50, 0.13);
+      --line-strong: rgba(21, 69, 50, 0.25);
+      --accent: #087c50;
+      --accent-strong: #056c45;
+      --accent-soft: rgba(8, 124, 80, 0.09);
+      --cyan: #087b91;
+      --amber: #9a6300;
+      --red: #b93636;
+      --purple: #654bb2;
+      --shadow: 0 22px 60px rgba(29, 67, 52, 0.12);
+      --code: #10231e;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 82% 7%, rgba(62, 207, 142, 0.12), transparent 29rem),
+        radial-gradient(circle at 23% 30%, rgba(113, 215, 232, 0.07), transparent 34rem),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16px;
+      line-height: 1.72;
+      text-rendering: optimizeLegibility;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    code, pre, .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+    code {
+      padding: 0.14em 0.38em;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--text);
+      font-size: 0.88em;
+    }
+    pre {
+      position: relative;
+      overflow: auto;
+      margin: 0;
+      padding: 19px 20px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--code);
+      color: #dff7e9;
+      font-size: 13px;
+      line-height: 1.62;
+      box-shadow: inset 0 1px rgba(255, 255, 255, 0.03);
+    }
+    pre code { padding: 0; border: 0; background: none; color: inherit; font-size: inherit; }
+
+    .progress {
+      position: fixed;
+      z-index: 1000;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-strong), var(--cyan));
+      box-shadow: 0 0 14px var(--accent);
+    }
+
+    .topbar {
+      position: sticky;
+      z-index: 900;
+      top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      padding: 0 28px;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      backdrop-filter: blur(18px);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; color: var(--text); font-weight: 750; letter-spacing: -0.02em; }
+    .brand:hover { text-decoration: none; }
+    .brand-mark {
+      display: grid;
+      width: 29px;
+      height: 29px;
+      place-items: center;
+      border: 1px solid rgba(115, 226, 167, 0.45);
+      border-radius: 9px;
+      background: linear-gradient(145deg, rgba(115, 226, 167, 0.24), rgba(113, 215, 232, 0.07));
+      color: var(--accent);
+      font: 800 14px/1 "SFMono-Regular", monospace;
+    }
+    .top-actions { display: flex; gap: 8px; }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 11px;
+      background: var(--panel);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+    }
+    button:hover { border-color: var(--line-strong); background: var(--panel-strong); }
+
+    .layout { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); max-width: 1500px; margin: 0 auto; }
+    .sidebar {
+      position: sticky;
+      top: 64px;
+      align-self: start;
+      height: calc(100vh - 64px);
+      overflow: auto;
+      padding: 26px 20px 48px 28px;
+      border-right: 1px solid var(--line);
+    }
+    .search {
+      width: 100%;
+      margin-bottom: 18px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      outline: none;
+      background: var(--panel-soft);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+    }
+    .search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .nav-label { margin: 17px 10px 7px; color: var(--faint); font-size: 11px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; }
+    .nav-link {
+      display: block;
+      margin: 2px 0;
+      padding: 7px 10px;
+      border-left: 2px solid transparent;
+      border-radius: 0 8px 8px 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .nav-link:hover, .nav-link.active { background: var(--accent-soft); color: var(--text); text-decoration: none; }
+    .nav-link.active { border-left-color: var(--accent); color: var(--accent); }
+
+    main { min-width: 0; padding: 74px clamp(28px, 6vw, 92px) 120px; }
+    .hero { max-width: 1040px; margin-bottom: 74px; }
+    .eyebrow { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    h1, h2, h3, h4 { line-height: 1.22; letter-spacing: -0.035em; }
+    h1 { max-width: 920px; margin: 0 0 22px; font-size: clamp(42px, 7vw, 76px); font-weight: 790; }
+    .gradient { background: linear-gradient(100deg, var(--accent), var(--cyan)); -webkit-background-clip: text; color: transparent; }
+    .lead { max-width: 890px; margin: 0; color: var(--muted); font-size: clamp(18px, 2.1vw, 23px); line-height: 1.68; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .button-link { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); color: var(--text); font-size: 13px; font-weight: 650; }
+    .button-link.primary { border-color: transparent; background: var(--accent-strong); color: #042218; }
+    .button-link:hover { text-decoration: none; transform: translateY(-1px); }
+
+    section { max-width: 1100px; margin: 0 0 96px; }
+    .section-kicker { margin-bottom: 7px; color: var(--accent); font-size: 12px; font-weight: 780; letter-spacing: 0.13em; text-transform: uppercase; }
+    h2 { margin: 0 0 22px; font-size: clamp(29px, 4vw, 42px); }
+    h3 { margin: 34px 0 14px; font-size: 23px; }
+    h4 { margin: 24px 0 10px; font-size: 17px; }
+    p { margin: 0 0 16px; }
+    .section-intro { max-width: 850px; margin-bottom: 32px; color: var(--muted); font-size: 17px; }
+    .muted { color: var(--muted); }
+    .small { font-size: 13px; }
+    .caption { margin-top: 10px; color: var(--faint); font-size: 12px; }
+
+    .grid { display: grid; gap: 16px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .card {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(155deg, var(--panel), color-mix(in srgb, var(--panel-soft) 86%, transparent));
+      box-shadow: 0 1px rgba(255, 255, 255, 0.03);
+    }
+    .card h3, .card h4 { margin-top: 0; }
+    .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+    .card-icon { margin-bottom: 16px; color: var(--accent); font: 700 12px/1 "SFMono-Regular", monospace; letter-spacing: 0.06em; }
+    .metric { font-size: 31px; font-weight: 780; letter-spacing: -0.04em; }
+    .metric-label { color: var(--muted); font-size: 12px; }
+    .accent-card { border-color: rgba(115, 226, 167, 0.35); background: linear-gradient(145deg, rgba(62, 207, 142, 0.14), var(--panel)); }
+    .cyan-card { border-color: rgba(113, 215, 232, 0.33); }
+    .amber-card { border-color: rgba(255, 199, 106, 0.32); }
+
+    .callout { margin: 22px 0; padding: 17px 19px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 12px; background: var(--panel-soft); }
+    .callout strong:first-child { color: var(--accent); }
+    .callout.warn { border-left-color: var(--amber); }
+    .callout.warn strong:first-child { color: var(--amber); }
+    .callout.danger { border-left-color: var(--red); }
+    .callout.danger strong:first-child { color: var(--red); }
+
+    ul, ol { margin: 0 0 18px; padding-left: 1.35em; }
+    li { margin: 0.36em 0; }
+    li::marker { color: var(--accent); }
+    .clean { padding: 0; list-style: none; }
+    .clean li { position: relative; padding: 8px 0 8px 25px; border-bottom: 1px solid var(--line); }
+    .clean li:last-child { border-bottom: 0; }
+    .clean li::before { position: absolute; left: 1px; content: "→"; color: var(--accent); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 15px; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 14px; }
+    th, td { padding: 13px 15px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: var(--panel-strong); color: var(--muted); font-size: 12px; letter-spacing: 0.04em; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: var(--accent-soft); }
+    td:first-child { color: var(--text); font-weight: 650; }
+
+    .layer-stack { display: grid; gap: 10px; margin: 30px 0; }
+    .layer {
+      display: grid;
+      grid-template-columns: 155px 1fr;
+      gap: 18px;
+      align-items: center;
+      padding: 17px 19px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel);
+    }
+    .layer-name { color: var(--accent); font: 720 13px/1.4 "SFMono-Regular", monospace; }
+    .layer-items { display: flex; flex-wrap: wrap; gap: 7px; }
+    .node { padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-soft); color: var(--muted); font-size: 12px; }
+
+    .flow { display: grid; gap: 10px; margin: 24px 0; }
+    .flow-row { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 12px; align-items: stretch; }
+    .flow-number { display: grid; place-items: center; width: 34px; height: 34px; margin-top: 12px; border: 1px solid rgba(115, 226, 167, 0.4); border-radius: 50%; background: var(--accent-soft); color: var(--accent); font: 750 12px/1 monospace; }
+    .flow-body { padding: 14px 17px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel); }
+    .flow-body strong { display: block; margin-bottom: 2px; }
+    .flow-body span { color: var(--muted); font-size: 14px; }
+
+    .pipeline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 23px 0; }
+    .pipe-node { flex: 1 1 130px; min-width: 120px; padding: 13px 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); text-align: center; font-size: 13px; }
+    .pipe-arrow { color: var(--accent); font-weight: 800; }
+
+    .tree { white-space: pre; }
+    .legend { display: flex; flex-wrap: wrap; gap: 13px; margin: 14px 0; color: var(--muted); font-size: 12px; }
+    .legend span::before { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--accent); content: ""; }
+    .legend span:nth-child(2)::before { background: var(--cyan); }
+    .legend span:nth-child(3)::before { background: var(--amber); }
+    .legend span:nth-child(4)::before { background: var(--purple); }
+
+    .code-block { position: relative; margin: 15px 0 23px; }
+    .copy {
+      position: absolute;
+      z-index: 2;
+      top: 9px;
+      right: 9px;
+      padding: 5px 8px;
+      border-color: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.06);
+      color: #b9d6ca;
+      font-size: 11px;
+    }
+    .copy:hover { background: rgba(255, 255, 255, 0.11); }
+
+    .path { color: var(--cyan); font-family: "SFMono-Regular", monospace; font-size: 0.9em; }
+    .tag { display: inline-block; margin: 2px 4px 2px 0; padding: 2px 7px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); font-size: 11px; }
+    .status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 650; }
+    .status::before { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); content: ""; }
+    .status.experimental { color: var(--amber); }
+    .status.experimental::before { background: var(--amber); }
+
+    .footer { max-width: 1100px; padding-top: 28px; border-top: 1px solid var(--line); color: var(--faint); font-size: 13px; }
+    .to-top { position: fixed; right: 20px; bottom: 20px; z-index: 800; display: none; width: 40px; height: 40px; padding: 0; border-radius: 50%; box-shadow: var(--shadow); }
+    .to-top.visible { display: block; }
+
+    @media (max-width: 1080px) {
+      :root { --sidebar: 240px; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 820px) {
+      .layout { display: block; }
+      .sidebar { display: none; }
+      main { padding: 50px 20px 90px; }
+      .topbar { padding: 0 18px; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .layer { grid-template-columns: 1fr; gap: 10px; }
+      h1 { font-size: 43px; }
+      .pipe-arrow { width: 100%; text-align: center; transform: rotate(90deg); }
+    }
+    @media print {
+      :root { --bg: #fff; --panel: #fff; --panel-strong: #fff; --panel-soft: #f7f7f7; --text: #111; --muted: #444; --faint: #666; --line: #ddd; --accent: #087c50; --code: #15231e; }
+      body { background: #fff; font-size: 10.5pt; }
+      .topbar, .sidebar, .to-top, .progress, .copy, .hero-actions { display: none !important; }
+      .layout { display: block; max-width: none; }
+      main { padding: 0; }
+      section { break-inside: auto; margin-bottom: 34px; }
+      .card, .callout, .table-wrap, pre { break-inside: avoid; box-shadow: none; }
+      a { color: #075b3d; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <header class="topbar">
+    <a class="brand" href="#top"><span class="brand-mark">M</span><span>Megatron-LM 项目指南</span></a>
+    <div class="top-actions">
+      <button id="themeToggle" type="button" aria-label="切换主题">切换主题</button>
+      <button type="button" onclick="window.print()">打印 / PDF</button>
+    </div>
+  </header>
+
+  <div class="layout" id="top">
+    <aside class="sidebar" aria-label="目录">
+      <input class="search" id="navSearch" type="search" placeholder="筛选目录…" aria-label="筛选目录">
+      <div class="nav-label">理解项目</div>
+      <a class="nav-link" href="#overview">1. 一句话与心智模型</a>
+      <a class="nav-link" href="#positioning">2. 定位、对象与边界</a>
+      <a class="nav-link" href="#structure">3. 仓库结构</a>
+      <a class="nav-link" href="#capabilities">4. 功能全景</a>
+      <div class="nav-label">理解运行</div>
+      <a class="nav-link" href="#training-flow">5. 训练端到端流程</a>
+      <a class="nav-link" href="#data-flow">6. 数据流程</a>
+      <a class="nav-link" href="#parallelism">7. 并行体系</a>
+      <a class="nav-link" href="#inference-flow">8. 推理、后训练与 RL</a>
+      <div class="nav-label">开始使用</div>
+      <a class="nav-link" href="#getting-started">9. 安装与首次运行</a>
+      <a class="nav-link" href="#production-run">10. 真实训练与 SLURM</a>
+      <a class="nav-link" href="#testing">11. 测试与 CI</a>
+      <a class="nav-link" href="#extension">12. 二次开发</a>
+      <div class="nav-label">学习与查阅</div>
+      <a class="nav-link" href="#learning">13. 学习路线</a>
+      <a class="nav-link" href="#pitfalls">14. 常见误区</a>
+      <a class="nav-link" href="#glossary">15. 术语与源码索引</a>
+    </aside>
+
+    <main>
+      <div class="hero">
+        <div class="eyebrow">
+          <span class="chip"><span class="dot"></span>源码快照 main@48a887fecd01</span>
+          <span class="chip">Megatron Core 0.19.0</span>
+          <span class="chip">更新于 2026-07-13</span>
+          <span class="chip">中文 · 自包含 HTML</span>
+        </div>
+        <h1>从目录到 GPU：<span class="gradient">读懂 Megatron-LM</span></h1>
+        <p class="lead">这不是“又一个模型实现”，而是一套面向 NVIDIA GPU 的大模型训练系统：底层以 Megatron Core 提供可组合的并行计算积木，上层以 Megatron-LM 给出可直接运行的训练编排、模型入口、数据流程和工程范例。</p>
+        <div class="hero-actions">
+          <a class="button-link primary" href="#overview">开始阅读 <span>↓</span></a>
+          <a class="button-link" href="https://github.com/NVIDIA/Megatron-LM/tree/48a887fecd01" target="_blank" rel="noreferrer">查看对应源码 ↗</a>
+          <a class="button-link" href="https://docs.nvidia.com/megatron-core/developer-guide/latest/index.html" target="_blank" rel="noreferrer">官方文档 ↗</a>
+        </div>
+      </div>
+
+      <section id="overview">
+        <div class="section-kicker">Mental model</div>
+        <h2>一句话与心智模型</h2>
+        <p class="section-intro">先把名字拆开，后面的几百个文件就不会混乱：同一仓库同时承载“库”和“参考训练框架”，它们的稳定性、使用者和打包边界并不完全相同。</p>
+
+        <div class="grid grid-3">
+          <article class="card accent-card">
+            <div class="card-icon">01 / LIBRARY</div>
+            <h3>Megatron Core</h3>
+            <p>位于 <span class="path">megatron/core/</span>。提供 Transformer、并行通信、流水线调度、分布式优化器、检查点、数据集、推理等 GPU 优化积木。</p>
+            <p class="muted small">目标使用者：训练框架开发者、系统研究者、需要自定义训练循环的团队。</p>
+          </article>
+          <article class="card cyan-card">
+            <div class="card-icon">02 / REFERENCE APP</div>
+            <h3>Megatron-LM</h3>
+            <p>主要由根目录训练入口与 <span class="path">megatron/training/</span> 组成。负责参数解析、全局初始化、数据/模型/优化器组装、训练评估与保存。</p>
+            <p class="muted small">目标使用者：训练基础模型、复现实验、学习大规模分布式训练的研究与工程团队。</p>
+          </article>
+          <article class="card amber-card">
+            <div class="card-icon">03 / ECOSYSTEM</div>
+            <h3>外围生态</h3>
+            <p>Megatron Bridge 负责 Hugging Face ↔ Megatron 转换和生产配方；Transformer Engine 提供高性能/低精度内核；ModelOpt、Energon、NVRx 等补齐优化、数据与容错。</p>
+            <p class="muted small">这些能力与本仓库协同，但不是全部都由本仓库独立实现。</p>
+          </article>
+        </div>
+
+        <div class="callout warn">
+          <strong>以源码快照为准。</strong> 当前 <code>pyproject.toml</code> 声明 Python <code>&gt;=3.12</code>，且 <code>lts</code> extra 已为空；现有安装页仍可见 Python 3.10 与旧 LTS extra 的描述。开发本检出版本时，应把 <code>pyproject.toml</code>、<code>uv.lock</code> 和 Docker 镜像 pin 视为依赖事实源。
+        </div>
+
+        <h3>从上到下看系统</h3>
+        <div class="layer-stack" aria-label="系统分层图">
+          <div class="layer">
+            <div class="layer-name">用户入口</div>
+            <div class="layer-items"><span class="node">pretrain_gpt.py</span><span class="node">pretrain_hybrid.py</span><span class="node">pretrain_vlm.py</span><span class="node">train_rl.py</span><span class="node">examples/</span></div>
+          </div>
+          <div class="layer">
+            <div class="layer-name">训练编排</div>
+            <div class="layer-items"><span class="node">参数 / YAML 配置</span><span class="node">initialize_megatron</span><span class="node">pretrain()</span><span class="node">train / evaluate</span><span class="node">logging / checkpoint</span></div>
+          </div>
+          <div class="layer">
+            <div class="layer-name">Megatron Core</div>
+            <div class="layer-items"><span class="node">models + transformer</span><span class="node">TP / PP / CP / EP / DP</span><span class="node">DDP / FSDP / optimizer</span><span class="node">datasets / tokenizer</span><span class="node">inference / export / resharding</span></div>
+          </div>
+          <div class="layer">
+            <div class="layer-name">运行时与内核</div>
+            <div class="layer-items"><span class="node">PyTorch distributed</span><span class="node">CUDA / NCCL</span><span class="node">Transformer Engine</span><span class="node">cuDNN / fused kernels</span><span class="node">NVIDIA GPU</span></div>
+          </div>
+          <div class="layer">
+            <div class="layer-name">产物</div>
+            <div class="layer-items"><span class="node">distributed checkpoint</span><span class="node">TensorBoard / W&amp;B / logs</span><span class="node">评估指标</span><span class="node">推理服务</span><span class="node">TRT-LLM / HF-like export</span></div>
+          </div>
+        </div>
+
+        <div class="grid grid-4">
+          <div class="card"><div class="metric">484</div><div class="metric-label">megatron/core 文件</div></div>
+          <div class="card"><div class="metric">48</div><div class="metric-label">megatron/training 文件</div></div>
+          <div class="card"><div class="metric">1,267</div><div class="metric-label">functional_tests 文件</div></div>
+          <div class="card"><div class="metric">375</div><div class="metric-label">unit_tests 文件</div></div>
+        </div>
+        <p class="caption">计数来自本地快照的受版本控制文件，用于表达代码重心，不代表 API 数量或测试用例数。</p>
+      </section>
+
+      <section id="positioning">
+        <div class="section-kicker">Scope</div>
+        <h2>定位、适用对象与功能边界</h2>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>它擅长什么</h3>
+            <ul class="clean">
+              <li>把超大 Transformer / Hybrid / MoE 模型拆到多 GPU、多节点上训练。</li>
+              <li>组合 TP、PP、CP、EP、DP/FSDP，并重叠计算与通信。</li>
+              <li>以 FP16、BF16、FP8、FP4 等精度换取吞吐与显存效率。</li>
+              <li>提供数据混合、分布式优化、弹性/异步检查点、容错和性能观测。</li>
+              <li>让研究者替换层规格、模型、数据和单步逻辑，而不重写整个分布式运行时。</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>它不是什么</h3>
+            <ul class="clean">
+              <li>不是面向 CPU、消费级单卡或跨厂商硬件的通用训练框架。</li>
+              <li>不是开箱即用的 Hugging Face 模型“菜谱库”；这部分优先看 Megatron Bridge。</li>
+              <li>不是完整的 MLOps 平台：数据治理、实验审批、资源队列、部署运维需外部系统承担。</li>
+              <li>推理模块可离线生成和提供 OpenAI 风格 HTTP，但仍是训练生态内的推理能力，不等同于成熟通用 serving 产品。</li>
+              <li>Megatron-RL 明确处于活跃开发期，仓库说明仍提示外部可用性与 API 稳定性有限。</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>三条最重要的边界</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>边界</th><th>仓库内</th><th>通常交给外部</th></tr></thead>
+            <tbody>
+              <tr><td>库 vs 应用</td><td><code>megatron/core</code> 是可组合库；根入口与 <code>megatron/training</code> 是参考训练应用。</td><td>团队自己的训练框架可以只依赖 Core。</td></tr>
+              <tr><td>模型实现 vs 模型生态</td><td>GPT、BERT、T5、Mamba、Hybrid、视觉、多模态/MIMO 等结构积木。</td><td>大量具体开源模型配方与 HF 双向转换由 Megatron Bridge 承担。</td></tr>
+              <tr><td>源码仓库 vs PyPI 包</td><td>仓库还含 RL、post-training、elastification、示例、工具与 CI。</td><td>当前 setuptools 查找规则只明确打包 <code>megatron.core*</code> 与 <code>megatron.training*</code>；不要假设仓库内所有目录都会随 <code>megatron-core</code> wheel 发布。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>适合从哪里进入</h3>
+        <div class="grid grid-3">
+          <div class="card"><h4>模型研究者</h4><p>从 <code>pretrain_gpt.py</code>、<code>gpt_builders.py</code>、<code>TransformerConfig</code> 和 layer spec 开始；先改配置，再替换局部模块。</p></div>
+          <div class="card"><h4>框架开发者</h4><p>从 <code>examples/run_simple_mcore_train_loop.py</code> 开始，掌握 <code>ProcessGroupCollection</code>、pipeline schedule、DDP 与 distributed checkpoint。</p></div>
+          <div class="card"><h4>平台 / 性能工程师</h4><p>从 Docker、SLURM、<code>parallel_state.py</code>、通信 overlap、测试 recipe 和 CI 工作流开始。</p></div>
+        </div>
+      </section>
+
+      <section id="structure">
+        <div class="section-kicker">Repository map</div>
+        <h2>仓库结构：每个目录负责什么</h2>
+        <p class="section-intro">推荐先按“产品层—能力层—工程层”看目录，不要逐文件扫。根目录的训练脚本是最快的调用链索引。</p>
+
+        <div class="code-block">
+          <button class="copy" type="button">复制</button>
+          <pre class="tree"><code>Megatron-LM/
+├── pretrain_gpt.py           # GPT 预训练 / SFT 主入口
+├── pretrain_hybrid.py        # Transformer + Mamba 等混合架构入口
+├── pretrain_vlm.py           # LLaVA 风格视觉语言训练入口
+├── train_rl.py               # 原生 RL / GRPO 类训练入口
+├── gpt_builders.py           # 选择 local / TE / MoE / 异构层规格
+├── model_provider.py         # 模型构造的公共适配器
+├── megatron/
+│   ├── core/                 # 可组合、高性能的 Megatron Core 库
+│   ├── training/             # 参数、初始化、训练循环、日志、配置
+│   ├── inference/            # 顶层推理兼容工具（很薄）
+│   ├── post_training/        # ModelOpt 等后训练适配
+│   ├── rl/                   # Agent / inference interface / RL orchestration
+│   └── elastification/       # 弹性模型与 Flextron 实验能力
+├── examples/                 # 模型、推理、后训练、RL、导出可运行范例
+├── tools/                    # 数据、检查点、服务、性能、格式化工具
+├── tests/                    # 单测、功能/收敛、性能测试与 CI recipes
+├── docker/                   # dev / lts / lint CI 容器与镜像 pin
+├── docs/                     # Sphinx / MyST 用户与开发文档
+├── .github/ + .gitlab/       # 开源 GitHub 编排与 GPU CI 执行链
+├── pyproject.toml            # 包、依赖组、工具和 pytest 配置
+└── uv.lock                   # 可复现的精确依赖解析</code></pre>
+        </div>
+
+        <h3><code>megatron/core</code> 内部地图</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>目录 / 文件</th><th>职责</th><th>阅读入口</th></tr></thead>
+            <tbody>
+              <tr><td><code>models/</code></td><td>GPT、BERT、T5、Mamba、Hybrid、Vision、Audio、Multimodal、MIMO 的模型骨架。</td><td><code>models/gpt/gpt_model.py</code></td></tr>
+              <tr><td><code>transformer/</code></td><td>Attention、MLP、TransformerLayer/Block、MoE、MLA、MTP、spec 组合机制与配置。</td><td><code>transformer/transformer_config.py</code> → <code>transformer_layer.py</code></td></tr>
+              <tr><td><code>tensor_parallel/</code></td><td>列/行并行线性层、词表并行交叉熵、scatter/gather/reduce、随机数跟踪。</td><td><code>tensor_parallel/layers.py</code></td></tr>
+              <tr><td><code>pipeline_parallel/</code></td><td>无流水线、1F1B、虚拟流水线交错调度，以及 stage 间 P2P 通信。</td><td><code>pipeline_parallel/schedules.py</code></td></tr>
+              <tr><td><code>parallel_state.py</code></td><td>创建和查询 TP/PP/CP/EP/DP 等正交进程组；属于兼容性全局状态中心。</td><td><code>initialize_model_parallel()</code></td></tr>
+              <tr><td><code>process_groups_config.py</code></td><td>以 <code>ProcessGroupCollection</code> 显式承载进程组，供新 Core 代码依赖注入。</td><td><code>ProcessGroupCollection</code></td></tr>
+              <tr><td><code>distributed/</code></td><td>Megatron DDP、Megatron-FSDP、Torch FSDP2、梯度同步与参数/梯度 buffer。</td><td><code>distributed/README.md</code></td></tr>
+              <tr><td><code>optimizer/</code></td><td>分布式 optimizer、混合精度、梯度裁剪、CPU offload、Muon / Emerging Optimizers。</td><td><code>optimizer/optimizer.py</code></td></tr>
+              <tr><td><code>dist_checkpointing/</code></td><td>ShardedTensor / ShardedObject 映射、异步与 fully-parallel 保存/加载策略。</td><td><code>dist_checkpointing/__init__.py</code></td></tr>
+              <tr><td><code>datasets/</code></td><td><code>.bin/.idx</code> IndexedDataset、GPT/BERT/T5 数据集、混合与缓存索引。</td><td><code>datasets/readme.md</code></td></tr>
+              <tr><td><code>tokenizers/</code></td><td>Hugging Face、SentencePiece、TikToken、SFT、文本/视觉 tokenizer 适配。</td><td><code>tokenizers/utils/build_tokenizer.py</code></td></tr>
+              <tr><td><code>inference/</code></td><td>静态/动态推理引擎、调度、采样、controller、wrapper、DP coordinator、HTTP server。</td><td><code>inference/README.md</code></td></tr>
+              <tr><td><code>resharding/</code></td><td>在不同 TP/PP/EP/DP 布局间搬运/变换权重，主要服务 RL 训练模型 → 推理模型 refit。</td><td><code>resharding/README.md</code></td></tr>
+              <tr><td><code>export/</code></td><td>导出 TRT-LLM 配置、权重与 engine；也由 ModelOpt 路径导出 HF-like checkpoint。</td><td><code>examples/export/README.md</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>工程目录地图</h3>
+        <div class="grid grid-3">
+          <div class="card"><h4><code>examples/</code></h4><p>不是单纯 demo：覆盖 GPT-3、LLaMA、Mixtral、BERT、T5、Mamba、FSDP、MIMO、多模态、推理、RL、ModelOpt 与 TRT-LLM 导出。先找最接近目标硬件/模型的脚本。</p></div>
+          <div class="card"><h4><code>tools/</code></h4><p>数据预处理与合并、缓存准备、检查点转换/检查、MoE routing 分析、理论显存、推理服务、依赖升级、格式化与内部 CI 触发。</p></div>
+          <div class="card"><h4><code>tests/</code></h4><p>unit tests 多数按 1 节点 × 8 GPU 的分布式方式运行；functional tests 用模型配置和 golden values 验证收敛/数值；recipes 决定 H100/GB200 CI 工作负载。</p></div>
+        </div>
+      </section>
+
+      <section id="capabilities">
+        <div class="section-kicker">Capability atlas</div>
+        <h2>功能全景：这个项目能做什么</h2>
+        <div class="grid grid-2">
+          <article class="card">
+            <div class="card-icon">MODEL</div>
+            <h3>模型与层组合</h3>
+            <p>内置 GPT/类 LLaMA decoder-only、BERT encoder、T5 encoder-decoder、Mamba SSM、Transformer-Mamba Hybrid、MoE、视觉/音频编码器、多模态与实验性 MIMO。</p>
+            <p><span class="tag">RoPE</span><span class="tag">GQA</span><span class="tag">SwiGLU</span><span class="tag">RMSNorm</span><span class="tag">MLA</span><span class="tag">MTP</span><span class="tag">MoE</span><span class="tag">异构层</span></p>
+          </article>
+          <article class="card">
+            <div class="card-icon">PARALLEL</div>
+            <h3>多维并行</h3>
+            <p>DP/FSDP 切批次或状态，TP 切层内张量，PP 切深度，CP 切长序列，EP 切专家；再叠加 sequence parallel、virtual pipeline 与通信重叠。</p>
+            <p><span class="tag">DDP</span><span class="tag">Megatron-FSDP</span><span class="tag">FSDP2</span><span class="tag">distributed optimizer</span></p>
+          </article>
+          <article class="card">
+            <div class="card-icon">PRECISION + PERF</div>
+            <h3>精度与性能</h3>
+            <p>支持 FP16、BF16、FP8，以及当前源码中的 FP4/MXFP8 路径；配合 fused attention、fused cross entropy、CUDA Graph、activation recompute/offload 和 fine-grained overlap。</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">STATE</div>
+            <h3>训练状态与韧性</h3>
+            <p>分布式 checkpoint、异步保存、本地非持久 checkpoint、NVRx 容错、in-process restart、rerun state machine、straggler/能耗/吞吐监控。</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">DATA</div>
+            <h3>数据与采样</h3>
+            <p>预处理 JSON/JSONL 为 indexed dataset；支持多数据源按权重混合、mmap、离线缓存、FIM、SFT packed sequence、多 tokenizer 与多模态数据入口。</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">SERVE + ADAPT</div>
+            <h3>推理、后训练与导出</h3>
+            <p>动态/静态推理、离线 batch、OpenAI-compatible HTTP；ModelOpt 量化、蒸馏、剪枝、推测解码；TRT-LLM/HF-like 导出；RL rollout 与异构并行权重 refit。</p>
+          </article>
+        </div>
+
+        <h3>模型支持要分三层理解</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>层级</th><th>含义</th><th>例子</th></tr></thead>
+            <tbody>
+              <tr><td>架构原语</td><td>仓库代码直接定义的模型/层类型，最接近 Core 的稳定能力。</td><td>GPTModel、BertModel、T5Model、MambaModel、HybridModel、LLaVAModel、MIMO。</td></tr>
+              <tr><td>参考脚本</td><td>仓库给出参数组合和启动方式，但仍需用户准备环境、数据、资源与 checkpoint。</td><td>LLaMA-3 8B FP8、GPT-3 175B、Mixtral 8×7B、Mamba、NVLM、FSDP。</td></tr>
+              <tr><td>生态配方</td><td>具体开源模型的转换、可训练 recipe 和互操作通常由 Bridge/ModelOpt 等仓库维护。</td><td>Qwen、DeepSeek、Gemma、Phi、Nemotron、LLaMA 4、Kimi 等。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="training-flow">
+        <div class="section-kicker">Execution</div>
+        <h2>训练端到端流程</h2>
+        <p class="section-intro"><code>pretrain_gpt.py</code> 是理解全仓最好的主线。它把“模型、数据、单步前向/损失”交给通用的 <code>megatron.training.pretrain()</code>，后者接管所有工程性工作。</p>
+
+        <h3>启动阶段：从命令行到训练循环</h3>
+        <div class="flow">
+          <div class="flow-row"><div class="flow-number">01</div><div class="flow-body"><strong>分布式 launcher 创建进程</strong><span><code>torchrun</code> 或 <code>python -m torch.distributed.run</code> 为每张 GPU 启一个 rank，并设置 RANK / WORLD_SIZE / LOCAL_RANK。</span></div></div>
+          <div class="flow-row"><div class="flow-number">02</div><div class="flow-body"><strong>入口解析与校验配置</strong><span><code>parse_and_validate_args()</code> 读取 CLI/YAML，生成模型配置和 <code>PretrainConfigContainer</code>；校验并行整除、精度与功能组合。</span></div></div>
+          <div class="flow-row"><div class="flow-number">03</div><div class="flow-body"><strong><code>pretrain()</code> 初始化运行时</strong><span>设置容错，调用 <code>initialize_megatron()</code> 初始化 torch.distributed、GPU、随机数、TP/PP/CP/EP/DP 进程组、全局 timers/writers。</span></div></div>
+          <div class="flow-row"><div class="flow-number">04</div><div class="flow-body"><strong>构造模型、DDP/FSDP、优化器和 scheduler</strong><span><code>model_provider</code> → <code>gpt_builder</code> 选择 local/Transformer Engine/MoE/异构 layer spec；随后按配置包装并行训练容器。</span></div></div>
+          <div class="flow-row"><div class="flow-number">05</div><div class="flow-body"><strong>加载或恢复状态</strong><span>从 distributed checkpoint 恢复模型、优化器、scheduler、迭代计数、RNG 与数据状态；也可从头初始化。</span></div></div>
+          <div class="flow-row"><div class="flow-number">06</div><div class="flow-body"><strong>构造 train / valid / test 迭代器</strong><span><code>train_valid_test_datasets_provider</code> 选择 GPT/FIM/SFT/mock dataset，经 BlendedMegatronDatasetBuilder 和分布式 sampler 构造数据流。</span></div></div>
+          <div class="flow-row"><div class="flow-number">07</div><div class="flow-body"><strong>进入 <code>train()</code></strong><span>按迭代执行微批调度、日志、评估、保存、容错回调和退出判断。</span></div></div>
+        </div>
+
+        <h3>一次训练迭代内部</h3>
+        <div class="pipeline" aria-label="训练迭代流程">
+          <div class="pipe-node">更新 microbatch 数</div><span class="pipe-arrow">→</span>
+          <div class="pipe-node">选择 pipeline schedule</div><span class="pipe-arrow">→</span>
+          <div class="pipe-node">get_batch + TP/CP 切分</div><span class="pipe-arrow">→</span>
+          <div class="pipe-node">forward_step + loss</div><span class="pipe-arrow">→</span>
+          <div class="pipe-node">backward + 通信重叠</div><span class="pipe-arrow">→</span>
+          <div class="pipe-node">finalize_model_grads</div><span class="pipe-arrow">→</span>
+          <div class="pipe-node">optimizer + LR step</div><span class="pipe-arrow">→</span>
+          <div class="pipe-node">日志 / 评估 / checkpoint</div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <h4>流水线调度如何选择</h4>
+            <ul>
+              <li><code>PP = 1</code>：<code>forward_backward_no_pipelining</code>。</li>
+              <li><code>PP &gt; 1</code> 且无 virtual pipeline：非交错 1F1B。</li>
+              <li><code>PP &gt; 1</code> 且有 virtual pipeline：交错 1F1B，降低 bubble。</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>入口脚本的四个扩展点</h4>
+            <ul>
+              <li>配置：CLI / YAML → config container。</li>
+              <li>模型：<code>model_provider</code> / model builder。</li>
+              <li>数据：<code>train_valid_test_datasets_provider</code>。</li>
+              <li>计算：<code>forward_step</code> 返回输出与 loss callable。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>阅读技巧。</strong> 第一次不要从 <code>training.py</code> 第 1 行读到结尾。沿调用链只看 <code>pretrain()</code> → <code>setup_model_and_optimizer()</code> → <code>train()</code> → <code>train_step()</code>，然后回到 <code>pretrain_gpt.py</code> 对照它提供的三个 callback。
+        </div>
+      </section>
+
+      <section id="data-flow">
+        <div class="section-kicker">Data</div>
+        <h2>数据流程：文本如何变成每个 rank 的 batch</h2>
+        <div class="pipeline" aria-label="数据处理流程">
+          <div class="pipe-node">JSON / JSONL</div><span class="pipe-arrow">→</span>
+          <div class="pipe-node">Tokenizer + preprocess_data.py</div><span class="pipe-arrow">→</span>
+          <div class="pipe-node">.bin + .idx</div><span class="pipe-arrow">→</span>
+          <div class="pipe-node">IndexedDataset</div><span class="pipe-arrow">→</span>
+          <div class="pipe-node">GPTDataset / SFT / FIM</div><span class="pipe-arrow">→</span>
+          <div class="pipe-node">BlendedDataset</div><span class="pipe-arrow">→</span>
+          <div class="pipe-node">Sampler / DataLoader</div><span class="pipe-arrow">→</span>
+          <div class="pipe-node">TP broadcast + CP slice</div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>磁盘格式</h3>
+            <p><code>.bin</code> 存 token/序列数据，<code>.idx</code> 存 dtype、序列长度、字节 offset、文档边界和多模态 mode。训练通常通过 mmap 快速随机访问。</p>
+          </div>
+          <div class="card">
+            <h3>三层索引</h3>
+            <p>GPTDataset 用 document index 决定文档顺序、sample index 切出定长样本、shuffle index 决定访问顺序；索引会按配置 hash 缓存以避免每次重建。</p>
+          </div>
+          <div class="card">
+            <h3>多数据源混合</h3>
+            <p>BlendedDataset 依据权重选择数据源和源内 sample，允许全局或按 train/valid/test 分别配置 blend。大规模多前缀可提前生成 metadata。</p>
+          </div>
+          <div class="card">
+            <h3>分布式注意事项</h3>
+            <p>所有 rank 都应进入 builder 调用；配置决定哪些 rank 真正构建。某个 rank 擅自跳过可能让其他 rank 卡在同步点。数据、缓存与 checkpoint 应位于所有节点可见的存储。</p>
+          </div>
+        </div>
+
+        <h3>真实数据预处理</h3>
+        <div class="code-block"><button class="copy" type="button">复制</button><pre><code>python tools/preprocess_data.py \
+  --input data.jsonl \
+  --output-prefix /shared/data/my_corpus \
+  --tokenizer-type HuggingFaceTokenizer \
+  --tokenizer-model /shared/tokenizers/my_model \
+  --workers 8 \
+  --append-eod</code></pre></div>
+        <p>训练时把不带 <code>.bin/.idx</code> 后缀的 prefix 传给 <code>--data-path</code>。大型 blend 建议使用 <code>tools/prepare_cache.py</code> 预建 sample/shuffle 缓存，避免 GPU 在启动期等待 CPU/文件系统。</p>
+      </section>
+
+      <section id="parallelism">
+        <div class="section-kicker">Distributed systems</div>
+        <h2>并行体系：每一种维度在切什么</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>并行</th><th>切分对象</th><th>主要收益</th><th>主要代价 / 约束</th></tr></thead>
+            <tbody>
+              <tr><td>DP</td><td>batch / 样本</td><td>提升吞吐，最容易扩展。</td><td>复制模型；需要梯度同步。</td></tr>
+              <tr><td>TP</td><td>单层权重与中间张量</td><td>让超宽层跨 GPU，降低单卡层内显存。</td><td>层内 collective 频繁，偏好高速互联；head/hidden 维度需整除。</td></tr>
+              <tr><td>PP</td><td>网络深度 / layer</td><td>让超深模型分 stage 放置。</td><td>pipeline bubble；需 microbatch 和合适 stage 平衡。</td></tr>
+              <tr><td>CP</td><td>sequence / context</td><td>长上下文时降低 activation 显存。</td><td>attention KV 通信；序列长度与 CP 组合有整除要求。</td></tr>
+              <tr><td>EP</td><td>MoE experts</td><td>把专家参数与计算分散。</td><td>token dispatch all-to-all；专家数需能被 EP 整除；TP+EP 通常要求 sequence parallel。</td></tr>
+              <tr><td>FSDP</td><td>参数、梯度、optimizer state</td><td>降低 DP 维度上的模型状态内存。</td><td>更多 all-gather/reduce-scatter，对 overlap 和大 kernel 更敏感。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <strong>当前代码中的 world-size 关系。</strong> 参数校验计算 <code>DP = WORLD_SIZE / (TP × PP × CP)</code>，也就是 <code>WORLD_SIZE = TP × PP × CP × DP</code>。EP 在 DP 相关 ranks 内重组专家进程组，不应在这条 world-size 公式里再独立乘一次。
+        </div>
+
+        <h3>选型顺序</h3>
+        <ol>
+          <li>先用 DP；模型状态不够放时选择 distributed optimizer / FSDP。</li>
+          <li>单层太宽或 activation 压力大，再加 TP；优先把 TP 放在节点内高速互联域。</li>
+          <li>模型层数/总参数仍放不下，再加 PP；用 virtual pipeline 和 layer layout 平衡 stage。</li>
+          <li>长上下文成为瓶颈时加 CP；MoE 才引入 EP。</li>
+          <li>最后调通信重叠、recompute/offload、micro/global batch 与精度；一次只改变一类变量。</li>
+        </ol>
+
+        <h3>关键硬件环境变量</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>场景</th><th><code>CUDA_DEVICE_MAX_CONNECTIONS</code></th></tr></thead>
+            <tbody>
+              <tr><td>Ampere/Hopper，TP&gt;1 或 CP&gt;1，且非 FSDP</td><td>设为 <code>1</code>。</td></tr>
+              <tr><td>Blackwell / GB200</td><td>不需要；设置通常无效果。</td></tr>
+              <tr><td>Torch FSDP2 或 Megatron-FSDP</td><td>不能设为 <code>1</code>；保持 unset 或大于 1。</td></tr>
+              <tr><td><code>overlap_moe_expert_parallel_comm</code></td><td>设为 <code>32</code>。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="inference-flow">
+        <div class="section-kicker">Beyond pretraining</div>
+        <h2>推理、后训练、导出与 RL</h2>
+
+        <h3>推理</h3>
+        <p>典型 API 是同步 <code>MegatronLLM</code> 和异步/HTTP <code>MegatronAsyncLLM</code>。二者封装 DynamicInferenceContext、model wrapper、TextGenerationController 与 DynamicInferenceEngine，并提供类似 vLLM 的 <code>generate(prompts, sampling_params)</code>。</p>
+        <div class="grid grid-2">
+          <div class="card"><h4>Direct mode</h4><p><code>use_coordinator=False</code>。调用者自己管理请求/数据分片，适合离线同步生成。异步类当前不支持 direct mode。</p></div>
+          <div class="card"><h4>Coordinator mode</h4><p><code>use_coordinator=True</code>。协调 data-parallel replicas；HTTP serving 必须用此模式，并由全局 rank 0 承载前端。</p></div>
+        </div>
+        <div class="callout warn"><strong>调用者仍负责：</strong>先完成 <code>initialize_megatron()</code>、构造/加载模型并调用 <code>model.eval()</code>。当前服务端模型名发现、direct async、coordinator reset 和动态 streaming 等仍有已知限制或 roadmap 项。</div>
+
+        <h3>后训练与导出</h3>
+        <div class="pipeline">
+          <div class="pipe-node">HF / Megatron checkpoint</div><span class="pipe-arrow">→</span>
+          <div class="pipe-node">ModelOpt 量化 / 蒸馏 / 剪枝 / EAGLE3</div><span class="pipe-arrow">→</span>
+          <div class="pipe-node">验证 / SFT / PEFT / 生成</div><span class="pipe-arrow">→</span>
+          <div class="pipe-node">HF-like 或 TRT-LLM export</div><span class="pipe-arrow">→</span>
+          <div class="pipe-node">部署框架</div>
+        </div>
+        <p>Core 的 <code>export/</code> 当前聚焦 TRT-LLM；ModelOpt 示例还可导出供 TensorRT-LLM、vLLM、SGLang 使用的 HF-like checkpoint。模型能否完整往返取决于对应 converter/recipe，不应把“Core 有某个层”自动等同于“所有外部格式都支持”。</p>
+
+        <h3>Megatron-RL</h3>
+        <div class="grid grid-3">
+          <div class="card"><h4>Agent / Environment</h4><p>接收支持 <code>.generate()</code> 的 inference interface，定义采样、终止、任务交互与奖励，返回 rollout / evaluation response。</p></div>
+          <div class="card"><h4>Trainer / Evaluator</h4><p>控制 rollout、评估和训练节奏，协调 agent 与推理端，并把 RL step 接入 Megatron-LM 训练循环。</p></div>
+          <div class="card"><h4>Inference Interface</h4><p>可连接 Megatron、OpenAI 或 Hugging Face 后端；训练模型和推理模型可采用不同 TP/PP/EP/CP 布局。</p></div>
+        </div>
+        <div class="pipeline">
+          <div class="pipe-node">训练权重</div><span class="pipe-arrow">→</span>
+          <div class="pipe-node">resharding / refit</div><span class="pipe-arrow">→</span>
+          <div class="pipe-node">推理模型 rollout</div><span class="pipe-arrow">→</span>
+          <div class="pipe-node">Agent / 环境奖励</div><span class="pipe-arrow">→</span>
+          <div class="pipe-node">RL loss + optimizer</div><span class="pipe-arrow">↺</span>
+        </div>
+        <p class="status experimental">实验边界：<code>megatron/rl/README.md</code> 明确说明其仍在活跃开发，外部可用性和 API 都可能变化；需要更完整的企业级 RLHF/DPO 工作流时应优先评估 NeMo RL。</p>
+      </section>
+
+      <section id="getting-started">
+        <div class="section-kicker">Use it</div>
+        <h2>安装与首次运行</h2>
+        <p class="section-intro">如果只是调用稳定 Core API，可从 PyPI 起步；如果要改仓库、跑 GPU 测试或复现 CI，应在仓库 CI 容器中开发，避免主机 CUDA、PyTorch、Transformer Engine 和原生扩展组合漂移。</p>
+
+        <h3>选择一条路径</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>目标</th><th>推荐路径</th><th>关键点</th></tr></thead>
+            <tbody>
+              <tr><td>学习 Core API</td><td>PyPI + 最小训练例子</td><td><code>uv pip install megatron-core</code>；仍需 NVIDIA GPU 与合适 PyTorch/CUDA。</td></tr>
+              <tr><td>使用仓库示例</td><td>clone + NGC / CI 容器</td><td>挂载代码、数据与 checkpoint；容器提供匹配的 CUDA/NCCL/TE。</td></tr>
+              <tr><td>贡献源码 / 依赖</td><td>仓库 <code>dev</code> CI 容器</td><td><code>uv</code> 操作全部在容器中；venv 位于 <code>/opt/venv</code>。</td></tr>
+              <tr><td>稳定栈兼容验证</td><td>LTS 容器</td><td>LTS 顶层 pin 在 <code>docker/lts/requirements.txt</code>，不是当前空的 <code>[lts]</code> extra。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>构建仓库 dev 容器</h3>
+        <div class="code-block"><button class="copy" type="button">复制</button><pre><code>docker build \
+  --target main \
+  --build-arg FROM_IMAGE_NAME=$(cat docker/.ngc_version.dev) \
+  --build-arg IMAGE_TYPE=dev \
+  -f docker/Dockerfile.ci.dev \
+  -t megatron-lm:local .
+
+docker run --rm --gpus all \
+  -v "$(pwd)":/workspace \
+  -w /workspace \
+  megatron-lm:local \
+  bash -lc 'uv sync --locked --group dev --group test'</code></pre></div>
+        <div class="callout warn"><strong>为什么必须写 <code>--target main</code>：</strong><code>Dockerfile.ci.dev</code> 的后续 <code>jet</code> stage 依赖内部 secret；公开/本地构建应停在 <code>main</code>。</div>
+
+        <h3>由浅入深的三个 smoke test</h3>
+        <div class="flow">
+          <div class="flow-row"><div class="flow-number">A</div><div class="flow-body"><strong>导入与版本</strong><span><code>uv run python -c "import megatron.core as m; print(m.__version__)"</code></span></div></div>
+          <div class="flow-row"><div class="flow-number">B</div><div class="flow-body"><strong>最小 Core 训练循环</strong><span><code>torchrun --nproc_per_node=2 examples/run_simple_mcore_train_loop.py</code>，使用 mock data 跑 5 次迭代并演示分布式 checkpoint。</span></div></div>
+          <div class="flow-row"><div class="flow-number">C</div><div class="flow-body"><strong>LLaMA-3 8B FP8 参考脚本</strong><span><code>./examples/llama/train_llama3_8b_h100_fp8.sh</code>，默认 8×H100 类设备、8K sequence 与 mock data。</span></div></div>
+        </div>
+
+        <h3>最小例子实际教会你的东西</h3>
+        <p><code>examples/run_simple_mcore_train_loop.py</code> 手工完成：初始化 torch.distributed 与模型并行组 → 构造 TransformerConfig/GPTModel → 构造 MockGPTDataset → 包装 Megatron DDP → 选择 pipeline schedule → 前后向 → finalize gradients → optimizer step → 保存/加载 sharded checkpoint。它是“只使用 Core、不使用完整 Megatron-LM 编排”的最佳样板。</p>
+      </section>
+
+      <section id="production-run">
+        <div class="section-kicker">Run at scale</div>
+        <h2>真实训练与 SLURM 多节点</h2>
+
+        <h3>一条真实训练命令需要六组参数</h3>
+        <div class="grid grid-3">
+          <div class="card"><h4>模型</h4><p><code>--num-layers</code>、hidden/FFN、heads、position、normalization、layer spec。</p></div>
+          <div class="card"><h4>并行</h4><p>TP/PP/CP/EP、sequence parallel、FSDP/DDP、overlap。</p></div>
+          <div class="card"><h4>批与优化</h4><p>micro/global batch、train samples/iters、LR、warmup、decay、clip、optimizer。</p></div>
+          <div class="card"><h4>精度与显存</h4><p>BF16/FP8/FP4、recompute、offload、distributed optimizer。</p></div>
+          <div class="card"><h4>数据</h4><p>data path/blend、tokenizer、split、cache、workers、packed/SFT/FIM。</p></div>
+          <div class="card"><h4>工程产物</h4><p>save/load、interval、ckpt format、TensorBoard/W&amp;B、profile、timeout。</p></div>
+        </div>
+
+        <h3>SLURM 骨架</h3>
+        <div class="code-block"><button class="copy" type="button">复制</button><pre><code>#!/bin/bash
+#SBATCH --nodes=&lt;NODES&gt;
+#SBATCH --ntasks-per-node=1
+#SBATCH --gpus-per-node=&lt;GPUS_PER_NODE&gt;
+#SBATCH --time=&lt;HH:MM:SS&gt;
+#SBATCH --output=logs/%x-%j.out
+
+set -euo pipefail
+cd &lt;SHARED_MEGATRON_WORKTREE&gt;
+
+export MASTER_ADDR=$(scontrol show hostnames "$SLURM_JOB_NODELIST" | head -n1)
+export MASTER_PORT=${MASTER_PORT:-29500}
+export NNODES=${SLURM_NNODES}
+export GPUS_PER_NODE=&lt;GPUS_PER_NODE&gt;
+export WORLD_SIZE=$((NNODES * GPUS_PER_NODE))
+
+srun --ntasks=${NNODES} --ntasks-per-node=1 bash -c '
+  uv run python -m torch.distributed.run \
+    --nnodes='"${NNODES}"' \
+    --nproc-per-node='"${GPUS_PER_NODE}"' \
+    --node-rank=${SLURM_NODEID} \
+    --master-addr='"${MASTER_ADDR}"' \
+    --master-port='"${MASTER_PORT}"' \
+    pretrain_gpt.py &lt;MEGATRON_ARGS&gt;
+'</code></pre></div>
+
+        <div class="grid grid-2">
+          <div class="card"><h4>提交前</h4><ul><li>worktree、数据、缓存、checkpoint、日志都放共享路径。</li><li>先在共享 worktree 物化环境；不要让每个 job 启动时重新装依赖。</li><li>确认总 GPU 数与 TP×PP×CP 的整除关系。</li><li>按硬件/并行模式设置或不设置 CUDA_DEVICE_MAX_CONNECTIONS。</li></ul></div>
+          <div class="card"><h4>失败时</h4><ul><li>读取所有 rank 的 stderr，找最早的非 NCCL Python traceback。</li><li>后续 NCCL timeout 往往只是某个 rank 先崩溃的连锁反应。</li><li>OOM 要记录 rank、forward/backward/optimizer 阶段、batch、sequence 和并行配置。</li><li>用 <code>sacct</code> 看状态，同时以 rank-0 结果文件或 checkpoint 为真正完成信号。</li></ul></div>
+        </div>
+      </section>
+
+      <section id="testing">
+        <div class="section-kicker">Quality</div>
+        <h2>测试、CI 与贡献流程</h2>
+
+        <h3>测试金字塔</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>层级</th><th>位置</th><th>验证什么</th><th>运行特点</th></tr></thead>
+            <tbody>
+              <tr><td>单元测试</td><td><code>tests/unit_tests/</code></td><td>模块、算子、并行组件、checkpoint 等局部行为。</td><td>多数初始化 distributed，标准 CI 形态为 1 节点 × 8 GPU。</td></tr>
+              <tr><td>功能/收敛测试</td><td><code>tests/functional_tests/</code></td><td>真实入口、训练/推理流程、loss/metric 数值与恢复能力。</td><td>每个 test case 有 <code>model_config.yaml</code> 与环境/平台 golden values。</td></tr>
+              <tr><td>性能测试</td><td><code>tests/performance_tests/</code> 与 recipes</td><td>吞吐、延迟、扩展性和回归。</td><td>依赖专用 GPU 基础设施，未必适合普通 PR CI。</td></tr>
+              <tr><td>Recipe 编排</td><td><code>tests/test_utils/recipes/{h100,gb200}</code></td><td>把模型、平台、环境、scope、重复次数、脚本组合成 workload。</td><td>nemo-run DockerExecutor，代码挂载到 <code>/opt/megatron-lm</code>。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>本地运行单测</h3>
+        <div class="code-block"><button class="copy" type="button">复制</button><pre><code># 完整 unit suite（容器 + 8 GPU）
+uv run python -m torch.distributed.run --nproc-per-node 8 -m pytest -q \
+  tests/unit_tests
+
+# 单文件 / 单测试 / 名称过滤
+uv run python -m torch.distributed.run --nproc-per-node 8 -m pytest -q \
+  tests/unit_tests/models/test_gpt_model.py
+
+uv run python -m torch.distributed.run --nproc-per-node 8 -m pytest -q \
+  tests/unit_tests -k optimizer -m "not flaky and not flaky_in_dev"</code></pre></div>
+
+        <h3>GitHub CI scope</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>PR 标签</th><th>scope</th><th>n_repeat</th><th>用途</th></tr></thead>
+            <tbody>
+              <tr><td>无标签</td><td><code>mr-github-slim</code></td><td>5</td><td>默认精简子集；纯 docs 通常够用。</td></tr>
+              <tr><td><code>Run tests</code></td><td><code>mr-github</code></td><td>1</td><td>lightweight，训练 4 steps，不比较 golden。</td></tr>
+              <tr><td><code>Run functional tests</code></td><td><code>mr-github</code></td><td>5</td><td>训练 100 steps 并比较 golden；数值变化、新测试、恢复坏测试时使用。</td></tr>
+              <tr><td><code>container::lts</code></td><td>正交开关</td><td>不变</td><td>把容器路径切到 LTS，可与 scope 标签组合。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>GitHub Actions 负责 preflight/configure、lint、容器构建、解析测试矩阵和最终 gate；GPU workload 通过 recipes/nemo-run 执行，并上传按 rank 的日志 artifact。已知瞬态错误会自动重试最多 3 次。</p>
+
+        <div class="callout danger"><strong>内部 CI 警告：</strong><code>tools/trigger_internal_ci.py</code> 会把当前分支 force-push 到内部 GitLab 的 <code>pull-request/&lt;branch&gt;</code>。必须先用 <code>--dry-run</code> 核对目标，而且只能针对自己的 PR 分支，绝不能对共享或受保护分支执行。</div>
+
+        <h3>本仓库贡献规则摘要</h3>
+        <ul>
+          <li>所有 PR 先创建为 draft；大架构改动先开 issue 讨论。</li>
+          <li>只把分支推到个人 fork，再从 fork 向 <code>NVIDIA/Megatron-LM</code> 开 PR。</li>
+          <li>提交使用 <code>git commit -s -S</code>：同时 DCO sign-off 和 GPG/SSH 签名。</li>
+          <li>Python import 有改动时，对相关文件运行 <code>uv run isort</code>。</li>
+          <li>修改 <code>megatron/core</code> 会经过 CODEOWNERS expert review 和额外 final review。</li>
+        </ul>
+      </section>
+
+      <section id="extension">
+        <div class="section-kicker">Customize</div>
+        <h2>二次开发：常见改动应该落在哪里</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>目标</th><th>优先扩展点</th><th>同时验证</th></tr></thead>
+            <tbody>
+              <tr><td>新增/替换 Transformer 子模块</td><td>实现模块 → 用 <code>ModuleSpec</code> / layer spec 注入；尽量不复制整个 GPTModel。</td><td>shape、TP/PP、mixed precision、checkpoint sharding、TE/local 两种实现。</td></tr>
+              <tr><td>新增模型架构</td><td><code>megatron/core/models/&lt;model&gt;</code> + builder/provider + 入口或 example。</td><td>pre/post process、PP stage、embedding sharing、state dict、forward signature。</td></tr>
+              <tr><td>新增训练任务/损失</td><td>复用 <code>pretrain()</code>，提供 dataset provider 与 <code>forward_step</code>/loss callable。</td><td>last pipeline stage loss、DP/CP reduce、token-weighted reporting。</td></tr>
+              <tr><td>新增数据类型</td><td>扩展 <code>MegatronDataset</code> / config，必要时扩展 tokenizer 或预处理工具。</td><td>缓存 hash、所有 ranks 的 builder 参与、sampler 恢复和多 worker。</td></tr>
+              <tr><td>新增并行/通信逻辑</td><td>通过显式 <code>ProcessGroupCollection</code> 接收/下传进程组。</td><td>不要在新 Core 生产代码中直接读取 <code>parallel_state.get_*_group()</code>，除非属于明确兼容点。</td></tr>
+              <tr><td>新增 functional test</td><td>test case 目录 + <code>model_config.yaml</code> + H100/GB200 recipe。</td><td>先跑 <code>Run functional tests</code>，再下载并审查 golden values。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>为什么强调 <code>ProcessGroupCollection</code></h3>
+        <p>旧代码大量通过 <code>parallel_state</code> 读取全局进程组，简单但让模块隐式依赖全局初始化，难以支持多个模型网格、训练/推理不同布局和单元测试。新 Core 代码应由调用者显式传入 TP/PP/DP/CP/EP 等组，从而让模型、DDP、梯度 finalize 和 resharding 在同一组事实上工作。</p>
+
+        <div class="callout"><strong>兼容点不是禁区。</strong><code>parallel_state.py</code>、<code>process_groups_config.py</code>、bootstrap 初始化、测试、文档和带明确注释的迁移 fallback 可以继续读取全局组；这条约束针对 <code>megatron/core</code> 新增生产逻辑，不自动扩展到 <code>megatron/training</code>。</div>
+      </section>
+
+      <section id="learning">
+        <div class="section-kicker">Learn deliberately</div>
+        <h2>学习方法：从能跑到能改</h2>
+        <p class="section-intro">最有效的方法不是读完所有源码，而是维持一条可运行主线，每次只打开一个抽象层。下面的四阶段路线可以同时建立模型、分布式和工程三个视角。</p>
+
+        <div class="flow">
+          <div class="flow-row"><div class="flow-number">1</div><div class="flow-body"><strong>阶段一：建立名词和运行闭环（半天～1 天）</strong><span>读 README、overview、parallelism guide；跑 2-GPU simple loop；画出 rank、TP/DP group、一次 forward/backward 的关系。</span></div></div>
+          <div class="flow-row"><div class="flow-number">2</div><div class="flow-body"><strong>阶段二：跟踪 GPT 主线（1～2 天）</strong><span>断点/打印跟踪 <code>pretrain_gpt.py</code> → <code>pretrain</code> → <code>setup_model_and_optimizer</code> → <code>train_step</code>；只用 mock data 和小模型。</span></div></div>
+          <div class="flow-row"><div class="flow-number">3</div><div class="flow-body"><strong>阶段三：一次只学一种并行（2～4 天）</strong><span>先 DP，再 TP，再 PP/CP；用极小张量手算 shape 和通信，观察每个 rank 的参数与 activation；最后再组合。</span></div></div>
+          <div class="flow-row"><div class="flow-number">4</div><div class="flow-body"><strong>阶段四：做一个带测试的小改动（持续）</strong><span>例如新增一个 activation/spec、一个日志指标或 dataset option；补单测，跑对应 recipe，阅读所有 rank 日志并解释性能/数值变化。</span></div></div>
+        </div>
+
+        <h3>四条角色化阅读路径</h3>
+        <div class="grid grid-2">
+          <div class="card"><h4>模型 / 算法</h4><p><code>gpt_builders.py</code> → <code>GPTModel</code> → <code>TransformerBlock</code> → <code>TransformerLayer</code> → Attention/MLP/MoE → loss。</p></div>
+          <div class="card"><h4>分布式 / 性能</h4><p><code>parallel_state.py</code> → tensor mappings/layers → pipeline schedules/P2P → DDP buffers → distributed optimizer → overlap 配置。</p></div>
+          <div class="card"><h4>数据 / 训练工程</h4><p><code>tools/preprocess_data.py</code> → IndexedDataset → GPTDataset → BlendedBuilder → data sampler → <code>get_batch()</code> → checkpoint 恢复。</p></div>
+          <div class="card"><h4>推理 / RL</h4><p><code>inference/README.md</code> → offline example → wrapper/controller/context/engine → coordinator → <code>train_rl.py</code> → resharding/refit。</p></div>
+        </div>
+
+        <h3>每次实验都回答这五个问题</h3>
+        <ol>
+          <li>当前 rank 属于哪些 TP/PP/CP/DP/EP group？</li>
+          <li>这个张量在每个 rank 上的 shape、dtype 和语义是什么？</li>
+          <li>这一步发生了哪种 collective 或 P2P，为什么必须发生？</li>
+          <li>训练状态的哪部分被复制、切分或写入 checkpoint？</li>
+          <li>扩大 batch、sequence、模型或 GPU 数时，瓶颈会从显存/计算/通信/文件系统中的哪一个转移？</li>
+        </ol>
+      </section>
+
+      <section id="pitfalls">
+        <div class="section-kicker">Reality checks</div>
+        <h2>常见误区与排错顺序</h2>
+        <div class="grid grid-2">
+          <div class="card"><h4>把仓库装上就等于环境正确</h4><p>错误。CUDA、PyTorch、NCCL、TE、原生扩展与硬件必须成套匹配；开发和测试优先使用仓库 CI 容器。</p></div>
+          <div class="card"><h4>把 EP 再乘进 world size</h4><p>错误。当前参数校验的正交 world-size 主维度是 TP×PP×CP×DP；EP 重组 DP 内 ranks。</p></div>
+          <div class="card"><h4>只看 rank 0 的 NCCL timeout</h4><p>往往会错过根因。先扫描所有 rank，寻找最早的 Python traceback、OOM 或 shape assertion。</p></div>
+          <div class="card"><h4>直接手改 <code>uv.lock</code></h4><p>不要。依赖操作在容器中用 <code>uv add</code>/<code>uv lock</code>；冲突时取主分支 lock 后重新 resolve。</p></div>
+          <div class="card"><h4>让部分 rank 跳过 dataset builder</h4><p>可能造成 hang。所有 rank 进入 builder，使用配置/回调控制谁真正构建和谁加载。</p></div>
+          <div class="card"><h4>把示例参数当作通用最优配置</h4><p>示例绑定模型、硬件、网络和目标；LLaMA 脚本默认 H100/FP8/8 GPU，不是所有环境的安全默认值。</p></div>
+          <div class="card"><h4>在 Core 新代码继续读取全局进程组</h4><p>会增加隐式耦合并阻碍多网格场景。优先通过 <code>ProcessGroupCollection</code> 或显式 ProcessGroup 传递。</p></div>
+          <div class="card"><h4>看到文档命令就忽略当前配置文件</h4><p>快速发展的 main 可能存在文档漂移。版本、Python 和依赖以当前 <code>pyproject.toml</code>/<code>uv.lock</code>/Docker pin 为准。</p></div>
+        </div>
+
+        <h3>排错优先级</h3>
+        <div class="pipeline">
+          <div class="pipe-node">环境 / import</div><span class="pipe-arrow">→</span>
+          <div class="pipe-node">launcher / rank / port</div><span class="pipe-arrow">→</span>
+          <div class="pipe-node">world-size 与整除</div><span class="pipe-arrow">→</span>
+          <div class="pipe-node">数据 / tokenizer / cache</div><span class="pipe-arrow">→</span>
+          <div class="pipe-node">首个 rank 异常</div><span class="pipe-arrow">→</span>
+          <div class="pipe-node">数值 / 性能回归</div>
+        </div>
+      </section>
+
+      <section id="glossary">
+        <div class="section-kicker">Reference</div>
+        <h2>术语、源码入口与继续阅读</h2>
+
+        <h3>术语速查</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>术语</th><th>这里的含义</th></tr></thead>
+            <tbody>
+              <tr><td>rank / world size</td><td>一个分布式进程的全局编号 / 总进程数；通常一张 GPU 对应一个进程。</td></tr>
+              <tr><td>micro batch</td><td>单个 data-parallel rank 一次前后向处理的样本数。</td></tr>
+              <tr><td>global batch</td><td>一次 optimizer update 覆盖的全局样本数，通常由 micro batch × microbatches × DP 得到。</td></tr>
+              <tr><td>model chunk</td><td>virtual pipeline 下同一物理 rank 承载的一个模型分块。</td></tr>
+              <tr><td>ModuleSpec</td><td>描述“用哪个类/函数及其子模块”构造层的可组合规格，避免硬编码整个模型。</td></tr>
+              <tr><td>sharded state dict</td><td>带全局张量切分元数据的局部 state dict，用于并行布局无关的分布式保存/加载。</td></tr>
+              <tr><td>golden values</td><td>功能训练在特定 environment/platform 下预期的数值统计，用于发现收敛和数值回归。</td></tr>
+              <tr><td>refit / resharding</td><td>把训练模型权重搬到不同并行布局的推理模型，可伴随 BF16→MXFP8 等格式变换。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>建议收藏的源码入口</h3>
+        <div class="grid grid-2">
+          <div class="card">
+            <h4>主调用链</h4>
+            <ul>
+              <li><a href="https://github.com/NVIDIA/Megatron-LM/blob/48a887fecd01/pretrain_gpt.py" target="_blank" rel="noreferrer">pretrain_gpt.py</a></li>
+              <li><a href="https://github.com/NVIDIA/Megatron-LM/blob/48a887fecd01/megatron/training/training.py" target="_blank" rel="noreferrer">megatron/training/training.py</a></li>
+              <li><a href="https://github.com/NVIDIA/Megatron-LM/blob/48a887fecd01/megatron/training/initialize.py" target="_blank" rel="noreferrer">megatron/training/initialize.py</a></li>
+              <li><a href="https://github.com/NVIDIA/Megatron-LM/blob/48a887fecd01/examples/run_simple_mcore_train_loop.py" target="_blank" rel="noreferrer">examples/run_simple_mcore_train_loop.py</a></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>Core 关键抽象</h4>
+            <ul>
+              <li><a href="https://github.com/NVIDIA/Megatron-LM/blob/48a887fecd01/megatron/core/parallel_state.py" target="_blank" rel="noreferrer">parallel_state.py</a> / <a href="https://github.com/NVIDIA/Megatron-LM/blob/48a887fecd01/megatron/core/process_groups_config.py" target="_blank" rel="noreferrer">process_groups_config.py</a></li>
+              <li><a href="https://github.com/NVIDIA/Megatron-LM/blob/48a887fecd01/megatron/core/pipeline_parallel/schedules.py" target="_blank" rel="noreferrer">pipeline_parallel/schedules.py</a></li>
+              <li><a href="https://github.com/NVIDIA/Megatron-LM/blob/48a887fecd01/megatron/core/transformer/transformer_config.py" target="_blank" rel="noreferrer">transformer_config.py</a></li>
+              <li><a href="https://github.com/NVIDIA/Megatron-LM/blob/48a887fecd01/megatron/core/dist_checkpointing/__init__.py" target="_blank" rel="noreferrer">dist_checkpointing public API</a></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>数据与推理</h4>
+            <ul>
+              <li><a href="https://github.com/NVIDIA/Megatron-LM/blob/48a887fecd01/megatron/core/datasets/readme.md" target="_blank" rel="noreferrer">Core data pipeline</a></li>
+              <li><a href="https://github.com/NVIDIA/Megatron-LM/blob/48a887fecd01/tools/preprocess_data.py" target="_blank" rel="noreferrer">tools/preprocess_data.py</a></li>
+              <li><a href="https://github.com/NVIDIA/Megatron-LM/blob/48a887fecd01/megatron/core/inference/README.md" target="_blank" rel="noreferrer">Megatron Inference README</a></li>
+              <li><a href="https://github.com/NVIDIA/Megatron-LM/blob/48a887fecd01/megatron/core/resharding/README.md" target="_blank" rel="noreferrer">Resharding / Refit</a></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>工程与贡献</h4>
+            <ul>
+              <li><a href="https://github.com/NVIDIA/Megatron-LM/tree/48a887fecd01/tests" target="_blank" rel="noreferrer">tests/</a> 与 <a href="https://github.com/NVIDIA/Megatron-LM/tree/48a887fecd01/tests/test_utils/recipes" target="_blank" rel="noreferrer">recipes/</a></li>
+              <li><a href="https://github.com/NVIDIA/Megatron-LM/blob/48a887fecd01/.github/workflows/cicd-main.yml" target="_blank" rel="noreferrer">cicd-main.yml</a></li>
+              <li><a href="https://github.com/NVIDIA/Megatron-LM/blob/48a887fecd01/docs/developer/contribute.md" target="_blank" rel="noreferrer">Contribution guide</a></li>
+              <li><a href="https://github.com/NVIDIA/Megatron-LM/blob/48a887fecd01/AGENTS.md" target="_blank" rel="noreferrer">仓库协作约束</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>如何构建官方文档</h3>
+        <div class="code-block"><button class="copy" type="button">复制</button><pre><code>cd docs
+SKIP_AUTODOC=true uv run --only-group docs \
+  sphinx-autobuild . _build/html --port 8080 --host 127.0.0.1</code></pre></div>
+        <p>本页通过 <code>html_extra_path</code> 原样复制到 Sphinx HTML 根目录，也可以直接用浏览器打开源码目录中的文件。它是面向理解全仓的“地图”，具体参数与 API 仍应回到当前源码、官方用户指南和 API reference 核对。</p>
+      </section>
+
+      <footer class="footer">
+        <p><strong>文档基线：</strong>本地仓库 <code>main</code>，commit <code>48a887fecd01</code>（2026-07-10），Megatron Core <code>0.19.0</code>。内容由仓库 README、docs、入口脚本、Core/Training 源码、测试 recipes、Docker/CI 配置与项目技能指南交叉整理。</p>
+        <p>Megatron-LM / Megatron Core are NVIDIA projects. 本页不替代官方兼容矩阵、发布说明或具体硬件性能验证。</p>
+      </footer>
+    </main>
+  </div>
+
+  <button class="to-top" id="toTop" type="button" aria-label="返回顶部">↑</button>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const preferred = localStorage.getItem('mcore-guide-theme');
+      if (preferred) root.dataset.theme = preferred;
+      else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) root.dataset.theme = 'light';
+
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('mcore-guide-theme', root.dataset.theme);
+      });
+
+      const progress = document.getElementById('progress');
+      const toTop = document.getElementById('toTop');
+      const links = [...document.querySelectorAll('.nav-link')];
+      const sections = links.map(link => document.querySelector(link.getAttribute('href'))).filter(Boolean);
+
+      const onScroll = () => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        progress.style.width = `${max > 0 ? (window.scrollY / max) * 100 : 0}%`;
+        toTop.classList.toggle('visible', window.scrollY > 700);
+        let current = sections[0];
+        for (const section of sections) if (section.getBoundingClientRect().top <= 130) current = section;
+        links.forEach(link => link.classList.toggle('active', current && link.getAttribute('href') === `#${current.id}`));
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+      document.getElementById('navSearch').addEventListener('input', event => {
+        const query = event.target.value.trim().toLowerCase();
+        links.forEach(link => { link.style.display = link.textContent.toLowerCase().includes(query) ? '' : 'none'; });
+      });
+
+      document.querySelectorAll('.copy').forEach(button => {
+        button.addEventListener('click', async () => {
+          const text = button.parentElement.querySelector('pre').innerText;
+          try {
+            await navigator.clipboard.writeText(text);
+            button.textContent = '已复制';
+            setTimeout(() => { button.textContent = '复制'; }, 1300);
+          } catch (_) {
+            button.textContent = '复制失败';
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

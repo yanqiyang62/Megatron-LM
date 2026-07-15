@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.0",
+  "name": "gpt-340b-h100-ndr-reference",
+  "description": "Parametric, non-vendor-specific reference topology for dense GPT-3-style 340B training. It models rank placement and ideal link capacities; it is not an NCCL topology XML or a facility procurement specification.",
+  "model": {
+    "type": "dense_decoder_transformer",
+    "layers": 120,
+    "hidden_size": 15360,
+    "ffn_hidden_size": 61440,
+    "attention_heads": 120,
+    "head_dimension": 128,
+    "padded_vocabulary_size": 50304,
+    "estimated_parameters": 340518696960,
+    "sequence_length": 4096,
+    "precision": "bf16"
+  },
+  "cluster": {
+    "racks": 8,
+    "nodes_per_rack": 8,
+    "nodes": 64,
+    "gpus_per_node": 8,
+    "gpus": 512,
+    "compute_node": {
+      "gpu_model": "NVIDIA H100 SXM 80GB",
+      "gpu_memory_gib": 80,
+      "host_memory_gib": 2048,
+      "cpu_sockets": 2,
+      "nvlink_fabric": "single 8-GPU NVSwitch domain",
+      "network_interfaces": 8,
+      "network_interface_gbps": 400
+    },
+    "control_plane": {
+      "scheduler": "SLURM",
+      "management_network_gbps": 100,
+      "shared_filesystem_required": true
+    }
+  },
+  "parallelism": {
+    "tensor_parallel": 8,
+    "pipeline_parallel": 8,
+    "data_parallel": 8,
+    "context_parallel": 1,
+    "world_size": 512,
+    "megatron_rank_order": "tp-cp-ep-dp-pp",
+    "rank_formula_when_cp_ep_are_one": "rank = tp + 8 * (dp + 8 * pp)",
+    "physical_mapping": {
+      "rack_index": "pp",
+      "node_index_within_rack": "dp",
+      "gpu_index_within_node": "tp"
+    },
+    "placement_goal": {
+      "tensor_parallel": "one NVSwitch domain",
+      "data_parallel": "one rack and one fabric rail",
+      "pipeline_parallel": "one node per rack on the same fabric rail"
+    }
+  },
+  "fabric": {
+    "design": "8-rail, two-tier, full-bisection reference fabric",
+    "rails": 8,
+    "leaf_switches_per_rack": 8,
+    "spine_switches": 8,
+    "oversubscription_ratio": 1.0,
+    "link_templates": [
+      {
+        "id": "gpu-to-nvswitch",
+        "count": 512,
+        "endpoints": "gpu(rack,node,gpu) <-> nvswitch(rack,node)",
+        "scope": "within_node",
+        "direction": "full_duplex",
+        "bandwidth_gbps": 7200,
+        "bandwidth_GBps": 900,
+        "latency_us": 0.7,
+        "notes": "Logical per-GPU aggregate NVLink bandwidth into the node-local NVSwitch fabric."
+      },
+      {
+        "id": "node-to-leaf",
+        "count": 512,
+        "endpoints": "node(rack,node).nic(rail) <-> leaf(rack,rail)",
+        "scope": "within_rack",
+        "direction": "full_duplex",
+        "bandwidth_gbps": 400,
+        "latency_us": 1.2,
+        "notes": "Eight 400-Gb/s GPUDirect-capable interfaces per compute node, one on each rail."
+      },
+      {
+        "id": "leaf-to-spine-bundle",
+        "count": 64,
+        "endpoints": "leaf(rack,rail) <-> spine(rail)",
+        "scope": "cross_rack",
+        "direction": "full_duplex",
+        "bandwidth_gbps": 3200,
+        "latency_us": 1.5,
+        "notes": "Eight 400-Gb/s uplinks represented as one aggregate bundle; downlink and uplink capacity are balanced."
+      }
+    ]
+  },
+  "traffic_model": {
+    "tensor_parallel": {
+      "group_size": 8,
+      "operation": "all-reduce / reduce-scatter + all-gather",
+      "path": "gpu -> NVSwitch -> gpu",
+      "nominal_bottleneck_gbps": 7200
+    },
+    "data_parallel": {
+      "group_size": 8,
+      "operation": "distributed-optimizer reduce-scatter + parameter all-gather",
+      "path": "node NIC -> rack leaf -> node NIC",
+      "nominal_bottleneck_gbps": 400
+    },
+    "pipeline_parallel": {
+      "group_size": 8,
+      "operation": "point-to-point activation / gradient transfer",
+      "path": "node NIC -> leaf -> spine -> leaf -> node NIC",
+      "nominal_bottleneck_gbps": 400
+    }
+  },
+  "failure_domains": [
+    "gpu",
+    "compute_node_and_nvswitch",
+    "rack_leaf_on_one_rail",
+    "rack",
+    "spine_rail"
+  ],
+  "assumptions": [
+    "SLURM assigns ranks contiguously by node and the launch uses one srun task per node.",
+    "Each node exposes eight GPUs and eight 400-Gb/s fabric interfaces.",
+    "The rail fabric is non-blocking under the modeled traffic; protocol overhead and congestion are omitted.",
+    "All code, data, checkpoints, and logs are reachable through shared storage from every node.",
+    "Actual NCCL path selection must be verified on the target cluster with NCCL topology dumps and collective benchmarks."
+  ]
+}

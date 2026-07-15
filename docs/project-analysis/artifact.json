@@ -1,0 +1,1703 @@
+{
+  "surface": "report",
+  "manifest": {
+    "version": 1,
+    "surface": "report",
+    "title": "Megatron-LM 项目深度体检",
+    "description": "基于 main@48a887fec、完整 Git 历史与 2026-07-14 官方公开页面快照的项目深度体检。",
+    "generatedAt": "2026-07-14T12:00:00Z",
+    "cards": [],
+    "charts": [
+      {
+        "id": "monthly_commits",
+        "title": "每月提交数",
+        "subtitle": "2023-01 至 2026-07；最后一个点只统计到 7 月 14 日。",
+        "type": "line",
+        "intent": "trend",
+        "question": "项目提交活动在过去三年半如何变化？",
+        "rationale": "月度折线保留了季节性和波动，且完整时间序列超过 12 个点；明确标注部分月份，避免把 2026-07 的低值解释为下滑。",
+        "comparisonContext": {
+          "grain": "calendar month",
+          "unit": "commits",
+          "baseline": "full local Git history within the plotted range"
+        },
+        "dataset": "monthly_commits",
+        "sourceId": "monthly_commits_sql",
+        "valueFormat": "compact",
+        "encodings": {
+          "x": {
+            "field": "month",
+            "type": "temporal",
+            "label": "月份"
+          },
+          "y": {
+            "field": "commits",
+            "type": "quantitative",
+            "label": "提交数"
+          },
+          "tooltip": [
+            {
+              "field": "month_label",
+              "type": "text",
+              "label": "月份"
+            },
+            {
+              "field": "commits",
+              "type": "quantitative",
+              "label": "提交数",
+              "format": "number"
+            },
+            {
+              "field": "period_status",
+              "type": "text",
+              "label": "数据状态"
+            }
+          ]
+        }
+      },
+      {
+        "id": "area_comparison",
+        "title": "两个完整 12 个月窗口的区域触达提交数",
+        "subtitle": "同一提交可触达多个区域，因此各栏不能相加为总提交数。",
+        "type": "horizontalBar",
+        "intent": "comparison",
+        "question": "项目精力正在向哪些工程区域移动？",
+        "rationale": "区域名称较长，横向分组条形图便于逐项比较本期与上期；两种颜色只表达两个等长窗口。",
+        "comparisonContext": {
+          "grain": "unique commits touching each area within a 12-month window",
+          "unit": "commits",
+          "baseline": "2024-07-01 through 2025-06-30",
+          "denominator": "all commits in each window; areas are multi-label"
+        },
+        "dataset": "area_comparison",
+        "sourceId": "area_comparison_sql",
+        "valueFormat": "compact",
+        "encodings": {
+          "x": {
+            "field": "area",
+            "type": "nominal",
+            "label": "工程区域"
+          },
+          "y": {
+            "field": "commits",
+            "type": "quantitative",
+            "label": "触达提交数"
+          },
+          "color": {
+            "field": "period",
+            "type": "nominal",
+            "label": "窗口"
+          },
+          "tooltip": [
+            {
+              "field": "period",
+              "type": "text",
+              "label": "窗口"
+            },
+            {
+              "field": "commits",
+              "type": "quantitative",
+              "label": "触达提交数",
+              "format": "number"
+            }
+          ]
+        }
+      },
+      {
+        "id": "core_modules",
+        "title": "Megatron Core 模块文件规模（前 15）",
+        "subtitle": "按 HEAD 追踪文件数排序；规模表示表面积，不代表价值或复杂度。",
+        "type": "horizontalBar",
+        "intent": "comparison",
+        "question": "Core 当前最大的代码模块表面积在哪里？",
+        "rationale": "横向条形图适合比较长模块名和单一规模指标；只展示前 15 项以保持可读性。",
+        "comparisonContext": {
+          "grain": "tracked file",
+          "unit": "files",
+          "baseline": "main@48a887fec"
+        },
+        "dataset": "core_modules",
+        "sourceId": "core_modules_sql",
+        "valueFormat": "number",
+        "encodings": {
+          "x": {
+            "field": "module",
+            "type": "nominal",
+            "label": "Core 模块"
+          },
+          "y": {
+            "field": "files",
+            "type": "quantitative",
+            "label": "追踪文件数"
+          },
+          "tooltip": [
+            {
+              "field": "files",
+              "type": "quantitative",
+              "label": "文件数",
+              "format": "number"
+            }
+          ]
+        }
+      },
+      {
+        "id": "test_assets",
+        "title": "测试与自动化资产清单",
+        "subtitle": "指标有不同定义且可能重叠，用于观察测试矩阵的工程体量。",
+        "type": "horizontalBar",
+        "intent": "comparison",
+        "question": "项目维护了哪些主要测试资产，它们各有多大？",
+        "rationale": "类别较少且名称较长，单序列横向条形图能清晰呈现数量级差异，同时避免把不同资产错误堆叠。",
+        "comparisonContext": {
+          "grain": "tracked test or workflow artifact",
+          "unit": "files",
+          "baseline": "main@48a887fec"
+        },
+        "dataset": "test_assets",
+        "sourceId": "test_assets_sql",
+        "valueFormat": "number",
+        "encodings": {
+          "x": {
+            "field": "asset",
+            "type": "nominal",
+            "label": "资产类型"
+          },
+          "y": {
+            "field": "count",
+            "type": "quantitative",
+            "label": "文件数"
+          },
+          "tooltip": [
+            {
+              "field": "count",
+              "type": "quantitative",
+              "label": "数量",
+              "format": "number"
+            },
+            {
+              "field": "definition",
+              "type": "text",
+              "label": "口径"
+            }
+          ]
+        }
+      },
+      {
+        "id": "release_cadence",
+        "title": "Core minor 版本间隔",
+        "subtitle": "使用本地非 RC tag 的创建日期；0.13.0 作为首个基线点。",
+        "type": "bar",
+        "intent": "trend",
+        "question": "最近几个 Core minor 版本的发布节奏是否稳定？",
+        "rationale": "每个版本与上一 minor 的天数是离散时长，柱状图比日期轴更直接地显示节奏波动。",
+        "comparisonContext": {
+          "grain": "non-RC minor release tag",
+          "unit": "days since previous minor tag",
+          "baseline": "core_v0.13.0 tag creatordate"
+        },
+        "dataset": "release_intervals",
+        "sourceId": "release_intervals_sql",
+        "valueFormat": "number",
+        "encodings": {
+          "x": {
+            "field": "version",
+            "type": "ordinal",
+            "label": "Core 版本"
+          },
+          "y": {
+            "field": "days_since_previous_minor",
+            "type": "quantitative",
+            "label": "距上一 minor（天）"
+          },
+          "tooltip": [
+            {
+              "field": "tag_date",
+              "type": "text",
+              "label": "Tag 日期"
+            },
+            {
+              "field": "days_since_previous_minor",
+              "type": "quantitative",
+              "label": "间隔天数",
+              "format": "number"
+            }
+          ]
+        }
+      }
+    ],
+    "tables": [
+      {
+        "id": "release_layers",
+        "title": "版本与成熟度边界",
+        "subtitle": "Release、main 与 dev tracker 是三个不同承诺层级。",
+        "dataset": "release_layers",
+        "sourceId": "release_layers_sql",
+        "defaultSort": {
+          "field": "as_of",
+          "direction": "desc"
+        },
+        "density": "spacious",
+        "columns": [
+          {
+            "field": "layer",
+            "label": "层级",
+            "type": "text"
+          },
+          {
+            "field": "version",
+            "label": "版本 / 状态",
+            "type": "text"
+          },
+          {
+            "field": "as_of",
+            "label": "截至",
+            "type": "date"
+          },
+          {
+            "field": "meaning",
+            "label": "应如何理解",
+            "type": "text"
+          }
+        ]
+      },
+      {
+        "id": "roadmap",
+        "title": "未来 6–12 个月发展雷达",
+        "subtitle": "官方路线图事实与结构性推断分开标注置信度。",
+        "dataset": "roadmap",
+        "sourceId": "roadmap_sql",
+        "defaultSort": {
+          "field": "theme",
+          "direction": "asc"
+        },
+        "density": "spacious",
+        "columns": [
+          {
+            "field": "theme",
+            "label": "主题",
+            "type": "text"
+          },
+          {
+            "field": "current_status",
+            "label": "当前状态",
+            "type": "text"
+          },
+          {
+            "field": "evidence",
+            "label": "证据",
+            "type": "text"
+          },
+          {
+            "field": "next_6_12_months",
+            "label": "未来 6–12 个月",
+            "type": "text"
+          },
+          {
+            "field": "confidence",
+            "label": "置信度",
+            "type": "text"
+          }
+        ]
+      },
+      {
+        "id": "top_level_footprint",
+        "title": "顶层目录工程足迹",
+        "subtitle": "代码行与可读文本行均为物理行数，只用于理解仓库构成。",
+        "dataset": "top_level_footprint",
+        "sourceId": "footprint_sql",
+        "defaultSort": {
+          "field": "tracked_files",
+          "direction": "desc"
+        },
+        "density": "dense",
+        "columns": [
+          {
+            "field": "area",
+            "label": "顶层区域",
+            "type": "text"
+          },
+          {
+            "field": "tracked_files",
+            "label": "追踪文件",
+            "format": "number"
+          },
+          {
+            "field": "code_lines",
+            "label": "代码物理行",
+            "format": "compact"
+          },
+          {
+            "field": "reviewable_text_lines",
+            "label": "代码/配置/文档物理行",
+            "format": "compact"
+          }
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": "summary_local_sql",
+        "label": "仓库总览指标（main@48a887fec）",
+        "path": "docs/project-analysis/analysis_data.json"
+      },
+      {
+        "id": "summary_github_sql",
+        "label": "GitHub 公开仓库页指标（2026-07-14）",
+        "href": "https://github.com/NVIDIA/Megatron-LM"
+      },
+      {
+        "id": "monthly_commits_sql",
+        "label": "月度 Git 提交序列",
+        "path": "docs/project-analysis/analysis_data.json"
+      },
+      {
+        "id": "area_comparison_sql",
+        "label": "两个完整窗口的路径区域触达",
+        "path": "docs/project-analysis/analysis_data.json"
+      },
+      {
+        "id": "core_modules_sql",
+        "label": "Megatron Core 模块文件清单",
+        "path": "docs/project-analysis/analysis_data.json"
+      },
+      {
+        "id": "test_assets_sql",
+        "label": "测试资产与仓库文件总览",
+        "path": "docs/project-analysis/analysis_data.json"
+      },
+      {
+        "id": "release_intervals_sql",
+        "label": "Core minor tag 间隔",
+        "href": "https://github.com/NVIDIA/Megatron-LM/releases"
+      },
+      {
+        "id": "contributors_sql",
+        "label": "完整 12 个月作者身份分布",
+        "path": "docs/project-analysis/analysis_data.json"
+      },
+      {
+        "id": "footprint_sql",
+        "label": "HEAD 顶层目录工程足迹",
+        "path": "docs/project-analysis/analysis_data.json"
+      },
+      {
+        "id": "release_layers_sql",
+        "label": "Release、main 与 dev 成熟度边界",
+        "href": "https://github.com/NVIDIA/Megatron-LM/releases"
+      },
+      {
+        "id": "roadmap_sql",
+        "label": "官方路线图与结构性推断（#4003、#4468、#4815）",
+        "path": "docs/project-analysis/SOURCE_NOTES.md"
+      }
+    ],
+    "blocks": [
+      {
+        "id": "report_title",
+        "type": "markdown",
+        "layout": "full",
+        "body": "# Megatron-LM 项目深度体检"
+      },
+      {
+        "id": "executive_summary",
+        "type": "markdown",
+        "layout": "full",
+        "sourceId": "summary_local_sql",
+        "body": "## Executive Summary｜执行摘要\n\n**结论：Megatron-LM 正从高性能训练代码库演进为覆盖训练、推理、后训练与 RL 的平台型底座；最近一个完整 12 个月仍有 2,433 次提交，较上一等长窗口 +6.0%。**\n\n- 速度没有以牺牲工程面为代价：测试/CI 仍是最广泛被触达的区域，大规模 golden、功能配置和单元测试构成了硬件 × 模型 × 并行策略矩阵。\n- 价值重心正在向 MoE、新模型架构、FSDP/通信重叠、长上下文、推理与 RL 扩张；这是一条平台化路径，而不是单点训练脚本的线性增长。\n- 最大治理挑战不是缺功能，而是明确 release / main / dev 的成熟度边界、消化高协作吞吐、控制配置与文档漂移，并把测试资产量转化为可见的可靠性指标。"
+      },
+      {
+        "id": "headline_local_snapshot",
+        "type": "markdown",
+        "layout": "full",
+        "sourceId": "summary_local_sql",
+        "body": "**本地快照：** 9,214 次历史提交 · 2,882 个追踪文件 · 1,734 个 `tests/` 文件 · 最近完整 12 个月 2,433 次提交（+6.0%）。"
+      },
+      {
+        "id": "headline_live_snapshot",
+        "type": "markdown",
+        "layout": "full",
+        "sourceId": "summary_github_sql",
+        "body": "**公开页面快照（2026-07-14）：** 约 17.1k Stars · 约 640 个开放 PR。"
+      },
+      {
+        "id": "status_heading",
+        "type": "markdown",
+        "layout": "full",
+        "body": "## 1. 现状：规模已经是平台级，而非单一训练实现"
+      },
+      {
+        "id": "status_narrative",
+        "type": "markdown",
+        "layout": "full",
+        "sourceId": "summary_local_sql",
+        "body": "HEAD 追踪了 **2,882 个文件**，其中 `tests/` 有 **1,734 个**，`megatron/` 有 **579 个**。Core 最大模块是 **inference**（94 个文件），推理、模型、Transformer、重分片、分布式检查点等模块共同说明项目边界已经越过“训练循环”。"
+      },
+      {
+        "id": "core_modules_block",
+        "type": "chart",
+        "layout": "full",
+        "chartId": "core_modules"
+      },
+      {
+        "id": "core_modules_insight",
+        "type": "markdown",
+        "layout": "full",
+        "sourceId": "core_modules_sql",
+        "body": "**解读：** 文件规模最大的区域不是一个孤立模型，而是一组可组合基础设施。`inference`、`models`、`transformer` 与 `resharding` 同时进入前列，意味着训练产物向在线推理、弹性形态转换和多架构复用延伸。文件数只表示维护表面积，不能替代复杂度、调用量或性能价值测量。"
+      },
+      {
+        "id": "top_level_table",
+        "type": "table",
+        "layout": "full",
+        "tableId": "top_level_footprint"
+      },
+      {
+        "id": "momentum_heading",
+        "type": "markdown",
+        "layout": "full",
+        "body": "## 2. 趋势：高位波动中的持续演进"
+      },
+      {
+        "id": "monthly_commits_block",
+        "type": "chart",
+        "layout": "full",
+        "chartId": "monthly_commits"
+      },
+      {
+        "id": "monthly_commits_insight",
+        "type": "markdown",
+        "layout": "full",
+        "sourceId": "monthly_commits_sql",
+        "body": "**解读：** 最近完整 12 个月共 2,433 次提交，上一窗口为 2,296 次（+6.0%）。月度波动明显，更适合按季度或完整滚动窗口判断动量；2026-07 只含 14 天，不能作为趋势拐点。"
+      },
+      {
+        "id": "area_comparison_block",
+        "type": "chart",
+        "layout": "full",
+        "chartId": "area_comparison"
+      },
+      {
+        "id": "area_comparison_insight",
+        "type": "markdown",
+        "layout": "full",
+        "sourceId": "area_comparison_sql",
+        "body": "**解读：** 按多标签触达口径，增量最大的区域是 **测试与 CI**（比上一窗口多 +667 个触达提交）。测试与 CI 的高触达量反映兼容矩阵与持续集成的维护成本；Transformer/模型、分布式/优化器以及推理/RL 的并行演进，说明项目同时在扩能力边界和重做底层抽象。"
+      },
+      {
+        "id": "quality_heading",
+        "type": "markdown",
+        "layout": "full",
+        "body": "## 3. 质量工程：资产密度很高，下一步要看有效性"
+      },
+      {
+        "id": "test_assets_block",
+        "type": "chart",
+        "layout": "full",
+        "chartId": "test_assets"
+      },
+      {
+        "id": "test_assets_insight",
+        "type": "markdown",
+        "layout": "full",
+        "sourceId": "test_assets_sql",
+        "body": "**解读：** `tests/` 追踪文件数约为 `megatron/` 的 **3.0 倍**。905 份 golden JSON 和 326 份功能测试模型配置，体现了模型、GPU、并行策略、恢复与数值收敛的组合复杂度。但文件数不能回答覆盖率、失败逃逸率、flake、CI 等待时间或 golden 变更是否合理；这些是下一阶段应补齐的经营指标。"
+      },
+      {
+        "id": "release_heading",
+        "type": "markdown",
+        "layout": "full",
+        "body": "## 4. 发布与边界：快节奏要求更强的成熟度标识"
+      },
+      {
+        "id": "release_cadence_block",
+        "type": "chart",
+        "layout": "full",
+        "chartId": "release_cadence"
+      },
+      {
+        "id": "release_cadence_insight",
+        "type": "markdown",
+        "layout": "full",
+        "sourceId": "release_intervals_sql",
+        "body": "**解读：** 0.13.0–0.18.0 的非 RC minor tag 中，相邻版本间隔中位数为 **70 天**，最近一次间隔为 **69 天**。正式 release 已到 0.18.0，而本地 main 声明 0.19.0；快速节奏使“代码存在”“main 可用”“dev ready”“正式支持”必须分别表达。"
+      },
+      {
+        "id": "release_layers_block",
+        "type": "table",
+        "layout": "full",
+        "tableId": "release_layers"
+      },
+      {
+        "id": "collaboration_heading",
+        "type": "markdown",
+        "layout": "full",
+        "body": "## 5. 协作现状：高吞吐与集中度并存"
+      },
+      {
+        "id": "contributors_insight",
+        "type": "markdown",
+        "layout": "full",
+        "sourceId": "contributors_sql",
+        "body": "**解读：** 最近完整窗口识别到 261 个非 bot 作者 email 身份，前 10 个身份贡献约 **54.4%** 的非 bot 提交。这说明核心维护能力仍有集中度。身份别名会高估人数，提交量也不等于评审、设计和社区支持贡献，因此这项统计只应用于资源风险提示。"
+      },
+      {
+        "id": "collaboration_live_snapshot",
+        "type": "markdown",
+        "layout": "full",
+        "sourceId": "summary_github_sql",
+        "body": "**公开协作面：** 2026-07-14 仓库页约有 **640 个开放 PR**。这个值同时表示社区吞吐机会和评审/合并治理压力，不能脱离 PR 年龄、阻塞原因与关闭率单独判断健康度。"
+      },
+      {
+        "id": "roadmap_heading",
+        "type": "markdown",
+        "layout": "full",
+        "body": "## 6. 发展判断：未来 6–12 个月的五条主线"
+      },
+      {
+        "id": "roadmap_block",
+        "type": "table",
+        "layout": "full",
+        "tableId": "roadmap"
+      },
+      {
+        "id": "roadmap_narrative",
+        "type": "markdown",
+        "layout": "full",
+        "sourceId": "roadmap_sql",
+        "body": "**综合判断：** 近期竞争力将由三层共同决定：上层快速接入前沿模型与后训练范式，中层把训练/推理/重分片串成稳定生命周期，底层继续以 FSDP、通信重叠、长上下文和 Blackwell 优化提升单位 GPU 产出。官方 tracker 支持前两层的方向判断；关于支持等级和治理方式的结论属于基于仓库结构的推断。"
+      },
+      {
+        "id": "recommendations",
+        "type": "markdown",
+        "layout": "full",
+        "body": "## 7. 建议：把高速开发转化为可预测的平台能力\n\n1. **建立能力成熟度矩阵。** 对每项能力统一标记 `experimental / dev-ready / main-supported / released`，并同时列出硬件、模型、精度和并行组合。\n2. **把测试资产升级为质量经营指标。** 持续公布 flake 率、首轮通过率、CI 等待/运行时长、重跑率、golden churn 与失败逃逸率。\n3. **继续推进显式配置和进程组依赖。** 减少全局状态，让 Core 更容易嵌入推理、RL、Bridge 和外部训练循环。\n4. **定义推理与 RL 的支持边界。** 明确哪些 API 是产品级承诺，哪些仍是参考实现，避免平台表面积扩张后产生错误稳定性预期。\n5. **自动检查文档与代码漂移。** 将 Python 版本、extras、版本号、入口脚本和支持矩阵纳入 CI 一致性校验。\n6. **管理协作吞吐而非只看 PR 数。** 对开放 PR 按等待时间、评审阻塞、替代实现和路线图归属分层，降低高并发下的重复劳动。"
+      },
+      {
+        "id": "questions",
+        "type": "markdown",
+        "layout": "full",
+        "body": "## 8. 建议继续追问的问题\n\n- 哪些测试失败最消耗 GPU 小时，哪些组合已经没有新增缺陷收益？\n- 从 PR 首次提交到合并，等待主要发生在 CI、CODEOWNERS 评审还是方案收敛？\n- release 与 main 在真实用户工作负载上的性能/数值差异有多大？\n- 推理、RL、MIMO、重分片各自的外部采用率和支持工单量是多少？\n- 进程组显式化与配置统一完成后，能删除多少兼容路径和重复参数？"
+      },
+      {
+        "id": "caveats",
+        "type": "markdown",
+        "layout": "full",
+        "body": "## 9. 口径、边界与置信度\n\n- **可高置信复现：** 本地 Git 提交、文件、tag 与路径触达统计，固定在报告中的 HEAD 和时间窗口。\n- **需带时间戳阅读：** GitHub stars、forks、开放 Issue/PR 会持续变化；本报告是 2026-07-14 公开页面快照。\n- **不等价关系：** 提交数不等于产出价值；文件数不等于复杂度；测试资产数不等于覆盖率；开放 PR 数不等于健康或不健康。\n- **身份限制：** 作者按 email 身份去重，别名、代提交和 squash 会改变分布。\n- **预测边界：** 未来判断是基于官方路线图和仓库结构的有依据推断，不是发布日期或功能承诺。\n\n**整体分享建议：可分享，但应保留上述限定。**"
+      }
+    ]
+  },
+  "snapshot": {
+    "version": 1,
+    "generatedAt": "2026-07-14T12:00:00Z",
+    "status": "ready",
+    "datasets": {
+      "monthly_commits": [
+        {
+          "month": "2023-01-01",
+          "month_label": "2023-01",
+          "commits": 5,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2023-02-01",
+          "month_label": "2023-02",
+          "commits": 16,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2023-03-01",
+          "month_label": "2023-03",
+          "commits": 53,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2023-04-01",
+          "month_label": "2023-04",
+          "commits": 67,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2023-05-01",
+          "month_label": "2023-05",
+          "commits": 131,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2023-06-01",
+          "month_label": "2023-06",
+          "commits": 73,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2023-07-01",
+          "month_label": "2023-07",
+          "commits": 144,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2023-08-01",
+          "month_label": "2023-08",
+          "commits": 207,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2023-09-01",
+          "month_label": "2023-09",
+          "commits": 203,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2023-10-01",
+          "month_label": "2023-10",
+          "commits": 462,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2023-11-01",
+          "month_label": "2023-11",
+          "commits": 177,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2023-12-01",
+          "month_label": "2023-12",
+          "commits": 109,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2024-01-01",
+          "month_label": "2024-01",
+          "commits": 233,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2024-02-01",
+          "month_label": "2024-02",
+          "commits": 85,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2024-03-01",
+          "month_label": "2024-03",
+          "commits": 233,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2024-04-01",
+          "month_label": "2024-04",
+          "commits": 211,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2024-05-01",
+          "month_label": "2024-05",
+          "commits": 132,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2024-06-01",
+          "month_label": "2024-06",
+          "commits": 184,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2024-07-01",
+          "month_label": "2024-07",
+          "commits": 237,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2024-08-01",
+          "month_label": "2024-08",
+          "commits": 199,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2024-09-01",
+          "month_label": "2024-09",
+          "commits": 208,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2024-10-01",
+          "month_label": "2024-10",
+          "commits": 142,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2024-11-01",
+          "month_label": "2024-11",
+          "commits": 186,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2024-12-01",
+          "month_label": "2024-12",
+          "commits": 94,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2025-01-01",
+          "month_label": "2025-01",
+          "commits": 138,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2025-02-01",
+          "month_label": "2025-02",
+          "commits": 200,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2025-03-01",
+          "month_label": "2025-03",
+          "commits": 241,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2025-04-01",
+          "month_label": "2025-04",
+          "commits": 336,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2025-05-01",
+          "month_label": "2025-05",
+          "commits": 143,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2025-06-01",
+          "month_label": "2025-06",
+          "commits": 172,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2025-07-01",
+          "month_label": "2025-07",
+          "commits": 213,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2025-08-01",
+          "month_label": "2025-08",
+          "commits": 165,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2025-09-01",
+          "month_label": "2025-09",
+          "commits": 176,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2025-10-01",
+          "month_label": "2025-10",
+          "commits": 196,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2025-11-01",
+          "month_label": "2025-11",
+          "commits": 167,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2025-12-01",
+          "month_label": "2025-12",
+          "commits": 162,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2026-01-01",
+          "month_label": "2026-01",
+          "commits": 254,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2026-02-01",
+          "month_label": "2026-02",
+          "commits": 239,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2026-03-01",
+          "month_label": "2026-03",
+          "commits": 234,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2026-04-01",
+          "month_label": "2026-04",
+          "commits": 226,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2026-05-01",
+          "month_label": "2026-05",
+          "commits": 204,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2026-06-01",
+          "month_label": "2026-06",
+          "commits": 201,
+          "period_status": "完整月"
+        },
+        {
+          "month": "2026-07-01",
+          "month_label": "2026-07",
+          "commits": 56,
+          "period_status": "月内截至 07-14"
+        }
+      ],
+      "area_comparison": [
+        {
+          "area": "测试与 CI",
+          "period": "本期：2025-07 至 2026-06",
+          "commits": 1376
+        },
+        {
+          "area": "测试与 CI",
+          "period": "上期：2024-07 至 2025-06",
+          "commits": 709
+        },
+        {
+          "area": "其他",
+          "period": "本期：2025-07 至 2026-06",
+          "commits": 460
+        },
+        {
+          "area": "其他",
+          "period": "上期：2024-07 至 2025-06",
+          "commits": 400
+        },
+        {
+          "area": "训练运行时",
+          "period": "本期：2025-07 至 2026-06",
+          "commits": 455
+        },
+        {
+          "area": "训练运行时",
+          "period": "上期：2024-07 至 2025-06",
+          "commits": 243
+        },
+        {
+          "area": "Transformer 与模型",
+          "period": "本期：2025-07 至 2026-06",
+          "commits": 429
+        },
+        {
+          "area": "Transformer 与模型",
+          "period": "上期：2024-07 至 2025-06",
+          "commits": 287
+        },
+        {
+          "area": "推理、RL 与重分片",
+          "period": "本期：2025-07 至 2026-06",
+          "commits": 355
+        },
+        {
+          "area": "推理、RL 与重分片",
+          "period": "上期：2024-07 至 2025-06",
+          "commits": 64
+        },
+        {
+          "area": "分布式与优化器",
+          "period": "本期：2025-07 至 2026-06",
+          "commits": 309
+        },
+        {
+          "area": "分布式与优化器",
+          "period": "上期：2024-07 至 2025-06",
+          "commits": 165
+        },
+        {
+          "area": "示例与文档",
+          "period": "本期：2025-07 至 2026-06",
+          "commits": 302
+        },
+        {
+          "area": "示例与文档",
+          "period": "上期：2024-07 至 2025-06",
+          "commits": 159
+        },
+        {
+          "area": "构建与工具",
+          "period": "本期：2025-07 至 2026-06",
+          "commits": 242
+        },
+        {
+          "area": "构建与工具",
+          "period": "上期：2024-07 至 2025-06",
+          "commits": 77
+        },
+        {
+          "area": "数据与检查点",
+          "period": "本期：2025-07 至 2026-06",
+          "commits": 139
+        },
+        {
+          "area": "数据与检查点",
+          "period": "上期：2024-07 至 2025-06",
+          "commits": 116
+        }
+      ],
+      "core_modules": [
+        {
+          "module": "inference",
+          "files": 94
+        },
+        {
+          "module": "models",
+          "files": 73
+        },
+        {
+          "module": "transformer",
+          "files": 48
+        },
+        {
+          "module": "core 根目录",
+          "files": 35
+        },
+        {
+          "module": "tokenizers",
+          "files": 33
+        },
+        {
+          "module": "distributed",
+          "files": 31
+        },
+        {
+          "module": "resharding",
+          "files": 31
+        },
+        {
+          "module": "dist_checkpointing",
+          "files": 21
+        },
+        {
+          "module": "ssm",
+          "files": 20
+        },
+        {
+          "module": "datasets",
+          "files": 19
+        },
+        {
+          "module": "export",
+          "files": 17
+        },
+        {
+          "module": "optimizer",
+          "files": 15
+        },
+        {
+          "module": "fusions",
+          "files": 12
+        },
+        {
+          "module": "post_training",
+          "files": 10
+        },
+        {
+          "module": "pipeline_parallel",
+          "files": 9
+        }
+      ],
+      "test_assets": [
+        {
+          "asset": "功能测试 golden JSON",
+          "count": 905,
+          "definition": "tests/ 下文件名以 golden_values 开头的 JSON"
+        },
+        {
+          "asset": "单元测试 Python 文件",
+          "count": 373,
+          "definition": "tests/unit_tests/**/*.py"
+        },
+        {
+          "asset": "功能测试 model_config",
+          "count": 326,
+          "definition": "每个功能测试用例的 model_config.yaml"
+        },
+        {
+          "asset": "共享测试 recipes",
+          "count": 46,
+          "definition": "tests/test_utils/recipes 下 YAML"
+        },
+        {
+          "asset": "GitHub Actions 工作流",
+          "count": 33,
+          "definition": ".github/workflows 下 YAML"
+        }
+      ],
+      "release_intervals": [
+        {
+          "version": "0.14.0",
+          "tag_date": "2025-10-08",
+          "days_since_previous_minor": 75,
+          "median_gap_days": 70,
+          "latest_gap_days": 69,
+          "stable_release": "0.18.0",
+          "main_version": "0.19.0"
+        },
+        {
+          "version": "0.15.0",
+          "tag_date": "2025-12-17",
+          "days_since_previous_minor": 70,
+          "median_gap_days": 70,
+          "latest_gap_days": 69,
+          "stable_release": "0.18.0",
+          "main_version": "0.19.0"
+        },
+        {
+          "version": "0.16.0",
+          "tag_date": "2026-02-26",
+          "days_since_previous_minor": 71,
+          "median_gap_days": 70,
+          "latest_gap_days": 69,
+          "stable_release": "0.18.0",
+          "main_version": "0.19.0"
+        },
+        {
+          "version": "0.17.0",
+          "tag_date": "2026-04-14",
+          "days_since_previous_minor": 47,
+          "median_gap_days": 70,
+          "latest_gap_days": 69,
+          "stable_release": "0.18.0",
+          "main_version": "0.19.0"
+        },
+        {
+          "version": "0.18.0",
+          "tag_date": "2026-06-22",
+          "days_since_previous_minor": 69,
+          "median_gap_days": 70,
+          "latest_gap_days": 69,
+          "stable_release": "0.18.0",
+          "main_version": "0.19.0"
+        }
+      ],
+      "contributors": [
+        {
+          "identity": "oliver könig",
+          "commits": 685,
+          "share_of_human_commits": 0.2950043066322136,
+          "non_bot_author_identities": 261,
+          "top_10_identity_share": 0.5443583118001722
+        },
+        {
+          "identity": "Teodor-Dumitru Ene",
+          "commits": 114,
+          "share_of_human_commits": 0.04909560723514212,
+          "non_bot_author_identities": 261,
+          "top_10_identity_share": 0.5443583118001722
+        },
+        {
+          "identity": "Charlie Truong",
+          "commits": 96,
+          "share_of_human_commits": 0.041343669250646,
+          "non_bot_author_identities": 261,
+          "top_10_identity_share": 0.5443583118001722
+        },
+        {
+          "identity": "Philip Petrakian",
+          "commits": 93,
+          "share_of_human_commits": 0.040051679586563305,
+          "non_bot_author_identities": 261,
+          "top_10_identity_share": 0.5443583118001722
+        },
+        {
+          "identity": "Keshav Santhanam",
+          "commits": 69,
+          "share_of_human_commits": 0.029715762273901807,
+          "non_bot_author_identities": 261,
+          "top_10_identity_share": 0.5443583118001722
+        },
+        {
+          "identity": "Dmytro Pykhtar",
+          "commits": 60,
+          "share_of_human_commits": 0.025839793281653745,
+          "non_bot_author_identities": 261,
+          "top_10_identity_share": 0.5443583118001722
+        },
+        {
+          "identity": "mathemakitten",
+          "commits": 41,
+          "share_of_human_commits": 0.01765719207579673,
+          "non_bot_author_identities": 261,
+          "top_10_identity_share": 0.5443583118001722
+        },
+        {
+          "identity": "Deepak Narayanan",
+          "commits": 37,
+          "share_of_human_commits": 0.015934539190353144,
+          "non_bot_author_identities": 261,
+          "top_10_identity_share": 0.5443583118001722
+        }
+      ],
+      "top_level_footprint": [
+        {
+          "area": "tests",
+          "tracked_files": 1734,
+          "code_lines": 148343,
+          "reviewable_text_lines": 177202
+        },
+        {
+          "area": "megatron",
+          "tracked_files": 579,
+          "code_lines": 205920,
+          "reviewable_text_lines": 208456
+        },
+        {
+          "area": "examples",
+          "tracked_files": 275,
+          "code_lines": 21334,
+          "reviewable_text_lines": 33155
+        },
+        {
+          "area": "docs",
+          "tracked_files": 84,
+          "code_lines": 206,
+          "reviewable_text_lines": 5146
+        },
+        {
+          "area": "tools",
+          "tracked_files": 55,
+          "code_lines": 10717,
+          "reviewable_text_lines": 11494
+        },
+        {
+          "area": ".github",
+          "tracked_files": 50,
+          "code_lines": 1656,
+          "reviewable_text_lines": 8195
+        },
+        {
+          "area": "skills",
+          "tracked_files": 48,
+          "code_lines": 0,
+          "reviewable_text_lines": 3437
+        },
+        {
+          "area": ".gitlab",
+          "tracked_files": 10,
+          "code_lines": 208,
+          "reviewable_text_lines": 2075
+        },
+        {
+          "area": "docker",
+          "tracked_files": 10,
+          "code_lines": 0,
+          "reviewable_text_lines": 212
+        },
+        {
+          "area": "images",
+          "tracked_files": 3,
+          "code_lines": 0,
+          "reviewable_text_lines": 0
+        },
+        {
+          "area": "tasks",
+          "tracked_files": 3,
+          "code_lines": 592,
+          "reviewable_text_lines": 592
+        },
+        {
+          "area": ".claude",
+          "tracked_files": 2,
+          "code_lines": 0,
+          "reviewable_text_lines": 0
+        },
+        {
+          "area": ".agents",
+          "tracked_files": 1,
+          "code_lines": 0,
+          "reviewable_text_lines": 0
+        },
+        {
+          "area": ".cursorrules",
+          "tracked_files": 1,
+          "code_lines": 0,
+          "reviewable_text_lines": 0
+        },
+        {
+          "area": ".gitignore",
+          "tracked_files": 1,
+          "code_lines": 0,
+          "reviewable_text_lines": 0
+        },
+        {
+          "area": ".gitlab-ci.yml",
+          "tracked_files": 1,
+          "code_lines": 0,
+          "reviewable_text_lines": 284
+        },
+        {
+          "area": ".pre-commit-config.yaml",
+          "tracked_files": 1,
+          "code_lines": 0,
+          "reviewable_text_lines": 17
+        },
+        {
+          "area": ".pylintrc",
+          "tracked_files": 1,
+          "code_lines": 0,
+          "reviewable_text_lines": 0
+        },
+        {
+          "area": ".python-version",
+          "tracked_files": 1,
+          "code_lines": 0,
+          "reviewable_text_lines": 0
+        },
+        {
+          "area": "AGENTS.md",
+          "tracked_files": 1,
+          "code_lines": 0,
+          "reviewable_text_lines": 51
+        },
+        {
+          "area": "CLAUDE.md",
+          "tracked_files": 1,
+          "code_lines": 0,
+          "reviewable_text_lines": 51
+        },
+        {
+          "area": "CONTRIBUTING.md",
+          "tracked_files": 1,
+          "code_lines": 0,
+          "reviewable_text_lines": 3
+        },
+        {
+          "area": "LICENSE",
+          "tracked_files": 1,
+          "code_lines": 0,
+          "reviewable_text_lines": 0
+        },
+        {
+          "area": "MANIFEST.in",
+          "tracked_files": 1,
+          "code_lines": 0,
+          "reviewable_text_lines": 0
+        },
+        {
+          "area": "README.md",
+          "tracked_files": 1,
+          "code_lines": 0,
+          "reviewable_text_lines": 160
+        },
+        {
+          "area": "SECURITY.md",
+          "tracked_files": 1,
+          "code_lines": 0,
+          "reviewable_text_lines": 25
+        },
+        {
+          "area": "codecov.yml",
+          "tracked_files": 1,
+          "code_lines": 0,
+          "reviewable_text_lines": 14
+        },
+        {
+          "area": "gpt_builders.py",
+          "tracked_files": 1,
+          "code_lines": 148,
+          "reviewable_text_lines": 148
+        },
+        {
+          "area": "greptile.json",
+          "tracked_files": 1,
+          "code_lines": 0,
+          "reviewable_text_lines": 0
+        },
+        {
+          "area": "hybrid_builders.py",
+          "tracked_files": 1,
+          "code_lines": 53,
+          "reviewable_text_lines": 53
+        },
+        {
+          "area": "mamba_builders.py",
+          "tracked_files": 1,
+          "code_lines": 15,
+          "reviewable_text_lines": 15
+        },
+        {
+          "area": "model_provider.py",
+          "tracked_files": 1,
+          "code_lines": 68,
+          "reviewable_text_lines": 68
+        },
+        {
+          "area": "pretrain_gpt.py",
+          "tracked_files": 1,
+          "code_lines": 516,
+          "reviewable_text_lines": 516
+        },
+        {
+          "area": "pretrain_hybrid.py",
+          "tracked_files": 1,
+          "code_lines": 461,
+          "reviewable_text_lines": 461
+        },
+        {
+          "area": "pretrain_mamba.py",
+          "tracked_files": 1,
+          "code_lines": 19,
+          "reviewable_text_lines": 19
+        },
+        {
+          "area": "pretrain_vlm.py",
+          "tracked_files": 1,
+          "code_lines": 488,
+          "reviewable_text_lines": 488
+        },
+        {
+          "area": "pyproject.toml",
+          "tracked_files": 1,
+          "code_lines": 0,
+          "reviewable_text_lines": 315
+        },
+        {
+          "area": "scripts",
+          "tracked_files": 1,
+          "code_lines": 382,
+          "reviewable_text_lines": 382
+        },
+        {
+          "area": "setup.py",
+          "tracked_files": 1,
+          "code_lines": 16,
+          "reviewable_text_lines": 16
+        },
+        {
+          "area": "train_rl.py",
+          "tracked_files": 1,
+          "code_lines": 429,
+          "reviewable_text_lines": 429
+        },
+        {
+          "area": "uv.lock",
+          "tracked_files": 1,
+          "code_lines": 0,
+          "reviewable_text_lines": 0
+        }
+      ],
+      "release_layers": [
+        {
+          "layer": "稳定发布",
+          "version": "Megatron Core 0.18.0",
+          "as_of": "2026-06-23",
+          "meaning": "面向使用者的最近正式版本；适合作为可复现依赖边界"
+        },
+        {
+          "layer": "本地 main 快照",
+          "version": "0.19.0 @ 48a887fec",
+          "as_of": "2026-07-10",
+          "meaning": "已进入下一版本周期，不应与 0.18.0 的稳定能力清单混用"
+        },
+        {
+          "layer": "dev / tracker",
+          "version": "按能力逐项 Ready in Dev / In progress",
+          "as_of": "2026-07-14",
+          "meaning": "路线图状态，不等于 main 已稳定，也不等于正式发布"
+        }
+      ],
+      "roadmap": [
+        {
+          "theme": "MoE 与新模型架构",
+          "current_status": "DeepSeek/Qwen/Kimi/Mixtral 已形成主线能力；DeepSeek-V4 组件分阶段进入 dev",
+          "evidence": "#4815、#4468",
+          "next_6_12_months": "长上下文、FP4/FP8、Muon 与专用融合继续成熟",
+          "confidence": "高：官方 tracker"
+        },
+        {
+          "theme": "并行与通信重叠",
+          "current_status": "FSDP、A2A、DeepEP、NCCL EP、动态 CP 并行推进",
+          "evidence": "#4815",
+          "next_6_12_months": "围绕 Blackwell 的吞吐、显存与扩展效率继续优化",
+          "confidence": "高：官方季度路线图"
+        },
+        {
+          "theme": "配置与进程组显式化",
+          "current_status": "正在减少全局状态，并向显式配置/ProcessGroupCollection 迁移",
+          "evidence": "#4003 与仓库贡献约束",
+          "next_6_12_months": "配置统一、训练循环模块化、库边界更清晰",
+          "confidence": "中高：路线图 + 代码约束"
+        },
+        {
+          "theme": "训练—推理—后训练平台化",
+          "current_status": "Core 已覆盖训练、推理、重分片、后训练和 RL，但成熟度不完全一致",
+          "evidence": "本地模块结构与近期变更",
+          "next_6_12_months": "跨阶段模型/检查点衔接和支持等级将成为治理重点",
+          "confidence": "中：基于结构与趋势推断"
+        },
+        {
+          "theme": "Bridge 与生态收敛",
+          "current_status": "官方路线图要求与 Bridge 配置统一；新模型示例已通过 Bridge 暴露",
+          "evidence": "#4003、#4468",
+          "next_6_12_months": "用户入口可能进一步从底层参数堆栈迁向可组合配置与配方",
+          "confidence": "中高：路线图 + 示例"
+        }
+      ],
+      "headline_metrics": [
+        {
+          "lifetime_commits": 9214,
+          "current_commits": 2433,
+          "prior_commits": 2296,
+          "commit_growth": 0.05966898954703833,
+          "tracked_files": 2882,
+          "megatron_files": 579,
+          "test_files": 1734,
+          "top_module": "inference",
+          "top_module_files": 94,
+          "stars": 17100,
+          "open_pull_requests": 640
+        }
+      ]
+    },
+    "accessIssues": []
+  },
+  "sources": [
+    {
+      "id": "summary_local_sql",
+      "label": "仓库总览指标（main@48a887fec）",
+      "path": "docs/project-analysis/analysis_data.json",
+      "query": {
+        "engine": "SQLite over generated Git/filesystem snapshot",
+        "sql": "SELECT lifetime_commits, current_commits, prior_commits, commit_growth, tracked_files, megatron_files, test_files, top_module, top_module_files FROM headline_metrics",
+        "description": "生成脚本先读取完整 Git 历史和 HEAD 文件清单，再在内存 SQLite 中执行此选择查询；用于本地总览卡片和摘要。",
+        "executed_at": "2026-07-14T12:00:00Z",
+        "filters": [
+          "趋势：2023-01-01 至 2026-07-14",
+          "本期：2025-07-01 至 2026-06-30",
+          "上期：2024-07-01 至 2025-06-30"
+        ],
+        "metric_definitions": [
+          "区域触达为多标签计数，区域总和不等于提交总数。",
+          "作者身份按 author email 去重，别名可能把同一人拆开。",
+          "文件和物理行只描述维护表面积，不代表复杂度、价值或质量。"
+        ]
+      }
+    },
+    {
+      "id": "summary_github_sql",
+      "label": "GitHub 公开仓库页指标（2026-07-14）",
+      "href": "https://github.com/NVIDIA/Megatron-LM",
+      "query": {
+        "engine": "SQLite over reviewed GitHub HTML snapshot",
+        "sql": "SELECT stars, open_pull_requests FROM headline_metrics",
+        "description": "Stars 和开放 PR 来自人工复核的公开仓库页，再通过此查询装入报告；动态值按约数阅读。",
+        "executed_at": "2026-07-14T12:00:00Z",
+        "filters": [
+          "趋势：2023-01-01 至 2026-07-14",
+          "本期：2025-07-01 至 2026-06-30",
+          "上期：2024-07-01 至 2025-06-30"
+        ],
+        "metric_definitions": [
+          "区域触达为多标签计数，区域总和不等于提交总数。",
+          "作者身份按 author email 去重，别名可能把同一人拆开。",
+          "文件和物理行只描述维护表面积，不代表复杂度、价值或质量。"
+        ]
+      }
+    },
+    {
+      "id": "monthly_commits_sql",
+      "label": "月度 Git 提交序列",
+      "path": "docs/project-analysis/analysis_data.json",
+      "query": {
+        "engine": "SQLite over local Git snapshot",
+        "sql": "SELECT month, month_label, commits, period_status FROM monthly_commits ORDER BY month",
+        "description": "本地 Git 历史按 committer calendar month 聚合；2026-07 是截至 07-14 的部分月。",
+        "executed_at": "2026-07-14T12:00:00Z",
+        "filters": [
+          "趋势：2023-01-01 至 2026-07-14",
+          "本期：2025-07-01 至 2026-06-30",
+          "上期：2024-07-01 至 2025-06-30"
+        ],
+        "metric_definitions": [
+          "区域触达为多标签计数，区域总和不等于提交总数。",
+          "作者身份按 author email 去重，别名可能把同一人拆开。",
+          "文件和物理行只描述维护表面积，不代表复杂度、价值或质量。"
+        ]
+      }
+    },
+    {
+      "id": "area_comparison_sql",
+      "label": "两个完整窗口的路径区域触达",
+      "path": "docs/project-analysis/analysis_data.json",
+      "query": {
+        "engine": "SQLite over local Git snapshot",
+        "sql": "SELECT area, period, commits FROM area_comparison",
+        "description": "提交路径先按规则映射为多标签区域，再比较两个完整且等长的 12 个月窗口。",
+        "executed_at": "2026-07-14T12:00:00Z",
+        "filters": [
+          "趋势：2023-01-01 至 2026-07-14",
+          "本期：2025-07-01 至 2026-06-30",
+          "上期：2024-07-01 至 2025-06-30"
+        ],
+        "metric_definitions": [
+          "区域触达为多标签计数，区域总和不等于提交总数。",
+          "作者身份按 author email 去重，别名可能把同一人拆开。",
+          "文件和物理行只描述维护表面积，不代表复杂度、价值或质量。"
+        ]
+      }
+    },
+    {
+      "id": "core_modules_sql",
+      "label": "Megatron Core 模块文件清单",
+      "path": "docs/project-analysis/analysis_data.json",
+      "query": {
+        "engine": "SQLite over HEAD tracked-file snapshot",
+        "sql": "SELECT module, files FROM core_modules ORDER BY files DESC, module ASC",
+        "description": "按 megatron/core 下第一级模块统计 HEAD 追踪文件数，并取前 15。",
+        "executed_at": "2026-07-14T12:00:00Z",
+        "filters": [
+          "趋势：2023-01-01 至 2026-07-14",
+          "本期：2025-07-01 至 2026-06-30",
+          "上期：2024-07-01 至 2025-06-30"
+        ],
+        "metric_definitions": [
+          "区域触达为多标签计数，区域总和不等于提交总数。",
+          "作者身份按 author email 去重，别名可能把同一人拆开。",
+          "文件和物理行只描述维护表面积，不代表复杂度、价值或质量。"
+        ]
+      }
+    },
+    {
+      "id": "test_assets_sql",
+      "label": "测试资产与仓库文件总览",
+      "path": "docs/project-analysis/analysis_data.json",
+      "query": {
+        "engine": "SQLite over HEAD tracked-file snapshot",
+        "sql": "SELECT t.asset, t.count, t.definition, h.test_files, h.megatron_files FROM test_assets AS t CROSS JOIN headline_metrics AS h ORDER BY t.count DESC",
+        "description": "路径模式识别测试资产，并与 tests/、megatron/ 文件总量交叉选择；数量不等于覆盖率。",
+        "executed_at": "2026-07-14T12:00:00Z",
+        "filters": [
+          "趋势：2023-01-01 至 2026-07-14",
+          "本期：2025-07-01 至 2026-06-30",
+          "上期：2024-07-01 至 2025-06-30"
+        ],
+        "metric_definitions": [
+          "区域触达为多标签计数，区域总和不等于提交总数。",
+          "作者身份按 author email 去重，别名可能把同一人拆开。",
+          "文件和物理行只描述维护表面积，不代表复杂度、价值或质量。"
+        ]
+      }
+    },
+    {
+      "id": "release_intervals_sql",
+      "label": "Core minor tag 间隔",
+      "href": "https://github.com/NVIDIA/Megatron-LM/releases",
+      "query": {
+        "engine": "SQLite over local Git tags + GitHub Releases snapshot",
+        "sql": "SELECT version, tag_date, days_since_previous_minor, median_gap_days, latest_gap_days, stable_release, main_version FROM release_intervals ORDER BY tag_date",
+        "description": "节奏图使用本地非 RC minor tag 的 creatordate；正式最新版本由 GitHub Releases 复核。",
+        "executed_at": "2026-07-14T12:00:00Z",
+        "filters": [
+          "趋势：2023-01-01 至 2026-07-14",
+          "本期：2025-07-01 至 2026-06-30",
+          "上期：2024-07-01 至 2025-06-30"
+        ],
+        "metric_definitions": [
+          "区域触达为多标签计数，区域总和不等于提交总数。",
+          "作者身份按 author email 去重，别名可能把同一人拆开。",
+          "文件和物理行只描述维护表面积，不代表复杂度、价值或质量。"
+        ]
+      }
+    },
+    {
+      "id": "contributors_sql",
+      "label": "完整 12 个月作者身份分布",
+      "path": "docs/project-analysis/analysis_data.json",
+      "query": {
+        "engine": "SQLite over local Git snapshot",
+        "sql": "SELECT identity, commits, share_of_human_commits, non_bot_author_identities, top_10_identity_share FROM contributors ORDER BY commits DESC LIMIT 8",
+        "description": "按 author email 身份聚合并排除明显 bot；不合并别名，不把提交量解释为全部贡献。",
+        "executed_at": "2026-07-14T12:00:00Z",
+        "filters": [
+          "趋势：2023-01-01 至 2026-07-14",
+          "本期：2025-07-01 至 2026-06-30",
+          "上期：2024-07-01 至 2025-06-30"
+        ],
+        "metric_definitions": [
+          "区域触达为多标签计数，区域总和不等于提交总数。",
+          "作者身份按 author email 去重，别名可能把同一人拆开。",
+          "文件和物理行只描述维护表面积，不代表复杂度、价值或质量。"
+        ]
+      }
+    },
+    {
+      "id": "footprint_sql",
+      "label": "HEAD 顶层目录工程足迹",
+      "path": "docs/project-analysis/analysis_data.json",
+      "query": {
+        "engine": "SQLite over HEAD tracked-file snapshot",
+        "sql": "SELECT area, tracked_files, code_lines, reviewable_text_lines FROM top_level_footprint ORDER BY tracked_files DESC",
+        "description": "文件来自 HEAD 追踪清单，物理行从当前 checkout 中对应追踪文件读取。",
+        "executed_at": "2026-07-14T12:00:00Z",
+        "filters": [
+          "趋势：2023-01-01 至 2026-07-14",
+          "本期：2025-07-01 至 2026-06-30",
+          "上期：2024-07-01 至 2025-06-30"
+        ],
+        "metric_definitions": [
+          "区域触达为多标签计数，区域总和不等于提交总数。",
+          "作者身份按 author email 去重，别名可能把同一人拆开。",
+          "文件和物理行只描述维护表面积，不代表复杂度、价值或质量。"
+        ]
+      }
+    },
+    {
+      "id": "release_layers_sql",
+      "label": "Release、main 与 dev 成熟度边界",
+      "href": "https://github.com/NVIDIA/Megatron-LM/releases",
+      "query": {
+        "engine": "SQLite over release + local version + roadmap snapshot",
+        "sql": "SELECT layer, version, as_of, meaning FROM release_layers ORDER BY as_of DESC",
+        "description": "正式 release、本地 main 版本和 dev tracker 分层展示，防止把不同承诺等级混为一谈。",
+        "executed_at": "2026-07-14T12:00:00Z",
+        "filters": [
+          "趋势：2023-01-01 至 2026-07-14",
+          "本期：2025-07-01 至 2026-06-30",
+          "上期：2024-07-01 至 2025-06-30"
+        ],
+        "metric_definitions": [
+          "区域触达为多标签计数，区域总和不等于提交总数。",
+          "作者身份按 author email 去重，别名可能把同一人拆开。",
+          "文件和物理行只描述维护表面积，不代表复杂度、价值或质量。"
+        ]
+      }
+    },
+    {
+      "id": "roadmap_sql",
+      "label": "官方路线图与结构性推断（#4003、#4468、#4815）",
+      "path": "docs/project-analysis/SOURCE_NOTES.md",
+      "query": {
+        "engine": "SQLite over reviewed GitHub issue snapshot",
+        "sql": "SELECT theme, current_status, evidence, next_6_12_months, confidence FROM roadmap ORDER BY theme",
+        "description": "官方 issue 状态与本地结构性推断分开标注置信度；状态按 2026-07-14 阅读。",
+        "executed_at": "2026-07-14T12:00:00Z",
+        "filters": [
+          "趋势：2023-01-01 至 2026-07-14",
+          "本期：2025-07-01 至 2026-06-30",
+          "上期：2024-07-01 至 2025-06-30"
+        ],
+        "metric_definitions": [
+          "区域触达为多标签计数，区域总和不等于提交总数。",
+          "作者身份按 author email 去重，别名可能把同一人拆开。",
+          "文件和物理行只描述维护表面积，不代表复杂度、价值或质量。"
+        ]
+      }
+    }
+  ],
+  "package_info": {
+    "originUrl": "artifact://megatron-lm-project-analysis",
+    "controls": {
+      "edit": false,
+      "refresh": false
+    }
+  }
+}

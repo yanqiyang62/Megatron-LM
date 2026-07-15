@@ -13,6 +13,10 @@
 
 Megatron Core offers a flexible, reusable foundation for building large-scale transformer training systems. **Megatron-LM** serves as a reference implementation demonstrating how to use Megatron Core components to train models with billions to trillions of parameters across distributed GPU clusters.
 
+Looking for a repository-level map? Read the standalone **[Megatron-LM 项目全景指南](megatron-lm-project-guide.html)** for a Chinese overview of the project structure, responsibilities, boundaries, execution flow, usage, and learning path.
+
+For a data-backed view of project scale, activity, engineering focus, quality assets, release cadence, collaboration, and roadmap, open the standalone **[Megatron-LM 项目深度体检](megatron-lm-project-analysis.html)**.
+
 ## Key Features
 
 * Composable transformer building blocks (attention, MLP)

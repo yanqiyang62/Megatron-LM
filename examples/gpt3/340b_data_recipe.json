@@ -1,0 +1,365 @@
+{
+  "schema_version": "1.0",
+  "name": "gpt-340b-en-zh-multilingual-reference",
+  "as_of": "2026-07-15",
+  "description": "A simulated, auditable data mixture for dense 340B pretraining. The recipe contains sampling weights and official source locations, but it does not grant rights to source content and it does not download data automatically.",
+  "model": {
+    "parameters": 340518696960,
+    "sequence_length": 4096,
+    "global_batch_size": 1024
+  },
+  "tokenizer": {
+    "legacy_compatible": "GPT2BPETokenizer with padded vocabulary 50304",
+    "recommended_for_this_multilingual_mix": "A separately trained 100k-128k byte-fallback BPE or unigram tokenizer, exposed to English, Simplified/Traditional Chinese, code, mathematics, and the target multilingual distribution",
+    "warning": "GPT-2 BPE is acceptable for the English-heavy legacy profile but is inefficient for Chinese and many non-Latin scripts. Changing vocabulary size also changes the exact model parameter count."
+  },
+  "profiles": {
+    "legacy_300b": {
+      "description": "GPT-3-style, deliberately undertrained baseline matching the original SLURM script default.",
+      "train_tokens": 300000000000,
+      "weights_percent": {
+        "fineweb_general": 32.0,
+        "fineweb_edu": 15.0,
+        "fineweb2_zh": 8.0,
+        "fineweb2_multilingual": 7.0,
+        "cci3_hq": 5.0,
+        "the_stack_v2_permissive": 10.0,
+        "pes2o": 4.0,
+        "wikipedia_multilingual": 5.0,
+        "stack_exchange": 2.0,
+        "open_books": 2.0,
+        "finemath": 4.0,
+        "proof_pile_2": 2.0,
+        "pubmed_pmc_oa": 2.0,
+        "cosmopedia": 1.0,
+        "open_government_legal": 1.0
+      }
+    },
+    "compute_optimal_6p8t": {
+      "description": "A Chinchilla-style planning point of about 20 training tokens per parameter. This is a planning profile, not a guarantee of optimality for a specific budget or objective.",
+      "train_tokens": 6800000000000,
+      "weights_percent": {
+        "fineweb_general": 45.5,
+        "fineweb_edu": 18.0,
+        "fineweb2_zh": 10.0,
+        "fineweb2_multilingual": 8.0,
+        "cci3_hq": 3.0,
+        "the_stack_v2_permissive": 9.0,
+        "pes2o": 1.5,
+        "wikipedia_multilingual": 1.0,
+        "stack_exchange": 0.5,
+        "open_books": 0.5,
+        "finemath": 1.0,
+        "proof_pile_2": 0.5,
+        "pubmed_pmc_oa": 0.5,
+        "cosmopedia": 0.5,
+        "open_government_legal": 0.5
+      }
+    }
+  },
+  "datasets": [
+    {
+      "id": "fineweb_general",
+      "category": "general_web",
+      "languages": [
+        "en"
+      ],
+      "megatron_prefix": "indexed/fineweb_general_text_document",
+      "estimated_available_tokens": 18500000000000,
+      "max_recommended_epochs": 1.0,
+      "source_format": "Parquet",
+      "access": "open",
+      "license_summary": "ODC-By 1.0 dataset release plus Common Crawl terms; underlying page rights remain source-specific",
+      "official_page": "https://huggingface.co/datasets/HuggingFaceFW/fineweb",
+      "download_entry": "hf download HuggingFaceFW/fineweb --repo-type dataset",
+      "notes": "Use the cleaned/deduplicated release. FineWeb-Edu overlaps with this corpus intentionally, so its extra weight acts as quality upsampling."
+    },
+    {
+      "id": "fineweb_edu",
+      "category": "educational_web",
+      "languages": [
+        "en"
+      ],
+      "megatron_prefix": "indexed/fineweb_edu_text_document",
+      "estimated_available_tokens": 1300000000000,
+      "max_recommended_epochs": 1.2,
+      "source_format": "Parquet",
+      "access": "open",
+      "license_summary": "ODC-By 1.0 dataset release plus Common Crawl terms; underlying page rights remain source-specific",
+      "official_page": "https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu",
+      "download_entry": "hf download HuggingFaceFW/fineweb-edu --repo-type dataset",
+      "notes": "The high educational subset is about 1.3T GPT-2 tokens; a broader score-2 release is larger. Record the exact config and revision."
+    },
+    {
+      "id": "fineweb2_zh",
+      "category": "multilingual_web",
+      "languages": [
+        "zho_Hans",
+        "zho_Hant"
+      ],
+      "megatron_prefix": "indexed/fineweb2_zh_text_document",
+      "estimated_available_tokens": null,
+      "max_recommended_epochs": 1.0,
+      "source_format": "Parquet",
+      "access": "open",
+      "license_summary": "ODC-By 1.0 dataset release plus Common Crawl terms; underlying page rights remain source-specific",
+      "official_page": "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2",
+      "download_entry": "Download only the required Chinese language-script configs from HuggingFaceFW/fineweb-2",
+      "notes": "Keep the published test split out of training. Perform Chinese-specific quality checks and cross-deduplication with CCI3-HQ."
+    },
+    {
+      "id": "fineweb2_multilingual",
+      "category": "multilingual_web",
+      "languages": [
+        "selected_non_english"
+      ],
+      "megatron_prefix": "indexed/fineweb2_multilingual_text_document",
+      "estimated_available_tokens": null,
+      "max_recommended_epochs": 1.0,
+      "source_format": "Parquet",
+      "access": "open",
+      "license_summary": "ODC-By 1.0 dataset release plus Common Crawl terms; underlying page rights remain source-specific",
+      "official_page": "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2",
+      "download_entry": "Download an explicit allowlist of language-script configs from HuggingFaceFW/fineweb-2",
+      "notes": "Do not sample 1,000+ languages uniformly. Define product languages and temperature-sample by available token count."
+    },
+    {
+      "id": "cci3_hq",
+      "category": "chinese_web",
+      "languages": [
+        "zh"
+      ],
+      "megatron_prefix": "indexed/cci3_hq_text_document",
+      "estimated_available_tokens": null,
+      "max_recommended_epochs": 2.0,
+      "source_format": "JSON",
+      "access": "gated_registration_and_usage_agreement",
+      "license_summary": "BAAI CCI usage agreement; acceptance is required and downstream use must be reviewed",
+      "official_page": "https://huggingface.co/datasets/BAAI/CCI3-HQ",
+      "download_entry": "hf auth login; hf download BAAI/CCI3-HQ --repo-type dataset",
+      "notes": "Approximately 500GB. Preserve IDs and quality scores, and cross-deduplicate against FineWeb2 Chinese."
+    },
+    {
+      "id": "the_stack_v2_permissive",
+      "category": "source_code",
+      "languages": [
+        "code"
+      ],
+      "megatron_prefix": "indexed/the_stack_v2_permissive_text_document",
+      "estimated_available_tokens": 900000000000,
+      "max_recommended_epochs": 1.0,
+      "source_format": "Parquet identifiers plus Software Heritage rehydration",
+      "access": "gated_and_rehydrated",
+      "license_summary": "Per-file/repository software licenses; use a reviewed permissive allowlist and retain attribution/provenance",
+      "official_page": "https://huggingface.co/datasets/bigcode/the-stack-v2",
+      "download_entry": "Follow the official dataset card to download IDs and rehydrate content from Software Heritage",
+      "notes": "Do not use the unrestricted all-license/no-license slice by default. Run secret, credential, PII, generated-file, vendored-code, and benchmark filters."
+    },
+    {
+      "id": "pes2o",
+      "category": "scientific_papers",
+      "languages": [
+        "en"
+      ],
+      "megatron_prefix": "indexed/pes2o_text_document",
+      "estimated_available_tokens": null,
+      "max_recommended_epochs": 2.0,
+      "source_format": "Zstandard/Parquet",
+      "access": "open",
+      "license_summary": "ODC-By 1.0 release derived from open-access S2ORC material",
+      "official_page": "https://huggingface.co/datasets/allenai/peS2o",
+      "download_entry": "hf download allenai/peS2o --repo-type dataset",
+      "notes": "Prefer the latest version and keep its existing train/validation time split. Avoid separately adding the same S2ORC papers."
+    },
+    {
+      "id": "wikipedia_multilingual",
+      "category": "encyclopedic",
+      "languages": [
+        "en",
+        "zh",
+        "selected_multilingual"
+      ],
+      "megatron_prefix": "indexed/wikipedia_multilingual_text_document",
+      "estimated_available_tokens": null,
+      "max_recommended_epochs": 4.0,
+      "source_format": "MediaWiki XML/content exports",
+      "access": "open_rate_limited",
+      "license_summary": "Primarily CC BY-SA 4.0 and GFDL; attribution and share-alike obligations apply",
+      "official_page": "https://dumps.wikimedia.org/backup-index.html",
+      "download_entry": "Download current pages-articles/content exports for an explicit language allowlist",
+      "notes": "Retain page ID, title, revision, source URL, and license attribution. Exclude user/talk pages and benchmark copies."
+    },
+    {
+      "id": "stack_exchange",
+      "category": "technical_qa",
+      "languages": [
+        "en",
+        "selected_multilingual"
+      ],
+      "megatron_prefix": "indexed/stack_exchange_text_document",
+      "estimated_available_tokens": null,
+      "max_recommended_epochs": 3.0,
+      "source_format": "XML data dump",
+      "access": "historical_public_dump_or_current_account_download",
+      "license_summary": "CC BY-SA 2.5/3.0/4.0 depending on contribution date; attribution and share-alike obligations apply",
+      "official_page": "https://archive.org/details/stackexchange",
+      "download_entry": "Use the official Creative Commons data dump, not site scraping",
+      "notes": "Preserve post IDs, author IDs/names, timestamps, URLs, and applicable license version for attribution."
+    },
+    {
+      "id": "open_books",
+      "category": "books",
+      "languages": [
+        "en",
+        "zh",
+        "selected_multilingual"
+      ],
+      "megatron_prefix": "indexed/open_books_text_document",
+      "estimated_available_tokens": null,
+      "max_recommended_epochs": 3.0,
+      "source_format": "Plain text/XML",
+      "access": "open_with_item_level_review",
+      "license_summary": "Project Gutenberg item status and trademark terms plus Wikisource CC BY-SA/GFDL terms",
+      "official_page": "https://www.gutenberg.org/policy/robot_access.html",
+      "download_entry": "Use Project Gutenberg robot harvest/mirrors and Wikimedia dumps; never crawl their interactive sites",
+      "notes": "Restrict Gutenberg to works not copyright-restricted in every deployment jurisdiction, remove boilerplate only after recording provenance, and keep a source manifest."
+    },
+    {
+      "id": "finemath",
+      "category": "mathematics",
+      "languages": [
+        "en"
+      ],
+      "megatron_prefix": "indexed/finemath_text_document",
+      "estimated_available_tokens": 54500000000,
+      "max_recommended_epochs": 2.0,
+      "source_format": "Parquet",
+      "access": "open",
+      "license_summary": "ODC-By 1.0 plus Common Crawl terms; underlying page rights remain source-specific",
+      "official_page": "https://huggingface.co/datasets/HuggingFaceTB/finemath",
+      "download_entry": "Download finemath-3plus and infiwebmath-3plus, then cross-deduplicate according to the chosen policy",
+      "notes": "FineMath-3+ is about 34B tokens and InfiMM-WebMath-3+ about 20.5B. Use the 4+ subsets for late-stage quality annealing rather than repeatedly oversampling them."
+    },
+    {
+      "id": "proof_pile_2",
+      "category": "mathematics_and_formal_text",
+      "languages": [
+        "en",
+        "code"
+      ],
+      "megatron_prefix": "indexed/proof_pile_2_text_document",
+      "estimated_available_tokens": null,
+      "max_recommended_epochs": 2.0,
+      "source_format": "Dataset-specific/Hugging Face",
+      "access": "open_with_component_review",
+      "license_summary": "Composite licenses vary by component; preserve component and item provenance",
+      "official_page": "https://huggingface.co/datasets/EleutherAI/proof-pile-2",
+      "download_entry": "hf download EleutherAI/proof-pile-2 --repo-type dataset",
+      "notes": "Remove overlaps with FineMath, OpenWebMath, arXiv, and algebraic code components before assigning an effective weight."
+    },
+    {
+      "id": "pubmed_pmc_oa",
+      "category": "biomedical",
+      "languages": [
+        "en",
+        "selected_multilingual"
+      ],
+      "megatron_prefix": "indexed/pubmed_pmc_oa_text_document",
+      "estimated_available_tokens": null,
+      "max_recommended_epochs": 2.0,
+      "source_format": "PubMed XML and PMC Open Access JATS/XML",
+      "access": "official_bulk_services_only",
+      "license_summary": "PubMed fields and abstracts have source-specific rights; PMC OA reuse is governed by each article license",
+      "official_page": "https://pubmed.ncbi.nlm.nih.gov/download/",
+      "download_entry": "https://ftp.ncbi.nlm.nih.gov/pubmed/baseline/ and https://ftp.ncbi.nlm.nih.gov/pub/pmc/oa_bulk/",
+      "notes": "Use only official FTP/OAI/cloud services. Filter PMC by an approved article-license allowlist and retain PMID/PMCID/DOI/license metadata."
+    },
+    {
+      "id": "cosmopedia",
+      "category": "synthetic_educational",
+      "languages": [
+        "en"
+      ],
+      "megatron_prefix": "indexed/cosmopedia_text_document",
+      "estimated_available_tokens": 25000000000,
+      "max_recommended_epochs": 2.0,
+      "source_format": "Parquet",
+      "access": "open",
+      "license_summary": "Apache-2.0 dataset release; review generator-model and seed-data terms recorded by the dataset card",
+      "official_page": "https://huggingface.co/datasets/HuggingFaceTB/cosmopedia",
+      "download_entry": "hf download HuggingFaceTB/cosmopedia --repo-type dataset",
+      "notes": "Synthetic text should remain a small, explicitly tagged portion of pretraining and should be checked for style collapse and benchmark contamination."
+    },
+    {
+      "id": "open_government_legal",
+      "category": "government_and_legal",
+      "languages": [
+        "en",
+        "selected_multilingual"
+      ],
+      "megatron_prefix": "indexed/open_government_legal_text_document",
+      "estimated_available_tokens": null,
+      "max_recommended_epochs": 3.0,
+      "source_format": "XML/JSON/plain text",
+      "access": "official_bulk_apis",
+      "license_summary": "Only jurisdiction- and collection-specific public-domain/CC0/open-reuse allowlists",
+      "official_page": "https://www.govinfo.gov/bulkdata",
+      "download_entry": "Use official GovInfo bulk data and separately reviewed EUR-Lex/EU open-data exports",
+      "notes": "Government portals can contain third-party copyrighted attachments. Keep jurisdiction, issuing body, document identifier, date, and reuse notice."
+    }
+  ],
+  "required_document_fields": [
+    "text",
+    "source_dataset",
+    "source_id",
+    "source_url_or_locator",
+    "snapshot_or_revision",
+    "language",
+    "license_or_terms_key",
+    "content_hash",
+    "quality_score",
+    "pii_flags",
+    "dedup_cluster_id",
+    "decontamination_flags"
+  ],
+  "quality_gates": {
+    "before_tokenization": [
+      "verify download manifest and checksum",
+      "normalize encoding and Unicode without destroying code or mathematical notation",
+      "apply document- and line-level quality filters",
+      "classify language and script",
+      "remove secrets, high-risk PII, spam, malware, and disallowed content",
+      "perform exact and near deduplication within each source",
+      "perform cross-source deduplication across the final blend",
+      "remove evaluation and benchmark contamination",
+      "freeze train/validation/test document IDs before tokenization",
+      "write a provenance and license manifest"
+    ],
+    "acceptance_metrics": [
+      "documents and tokens before/after every filter",
+      "language and domain distribution",
+      "quality-score distribution",
+      "PII and secret detection rates",
+      "exact/near duplicate removal rates",
+      "benchmark-overlap counts",
+      "license/access distribution",
+      "toxicity and safety audit slices",
+      "tokenizer fertility by language and domain"
+    ]
+  },
+  "megatron_format": {
+    "normalized_input": "JSONL with one object per document and a text field",
+    "preprocess_command": "python tools/preprocess_data.py --input INPUT.jsonl --json-keys text --output-prefix PREFIX --tokenizer-type TOKENIZER --workers N --append-eod",
+    "indexed_output": "PREFIX_text_document.bin and PREFIX_text_document.idx",
+    "blend_syntax": "--data-path weight1 prefix1 weight2 prefix2 ..."
+  },
+  "explicit_exclusions": [
+    "Books3 or other unlicensed book mirrors",
+    "site scraping when an official bulk export is required",
+    "raw GitHub without license, secret, vendored-code, and provenance filtering",
+    "raw arXiv full text without per-item reuse-license filtering",
+    "non-open PMC content outside official article datasets",
+    "benchmark test sets and answer keys",
+    "private chats, private repositories, leaked credentials, or personal data obtained without authorization"
+  ]
+}

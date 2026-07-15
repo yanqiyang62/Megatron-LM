@@ -1,0 +1,906 @@
+{
+  "metadata": {
+    "title": "Megatron-LM 项目深度体检",
+    "generated_at": "2026-07-14T12:00:00Z",
+    "snapshot_date": "2026-07-14",
+    "repository": "NVIDIA/Megatron-LM",
+    "head": "48a887fecd01674346f724dcf44f417f455989f0",
+    "methodology": "docs/project-analysis/SOURCE_NOTES.md"
+  },
+  "summary": {
+    "lifetime": {
+      "lifetime_commits": 9214,
+      "first_commit_date": "2019-03-27",
+      "latest_commit_date": "2026-07-10",
+      "head": "48a887fecd01674346f724dcf44f417f455989f0",
+      "head_short": "48a887fec",
+      "head_subject": "Remove use of exec_module (#5744)"
+    },
+    "inventory": {
+      "tracked_files": 2882,
+      "megatron_files": 579,
+      "test_files": 1734,
+      "examples_files": 275,
+      "docs_files": 84,
+      "core_files": 484,
+      "python_lines_megatron": 204961
+    },
+    "activity": {
+      "current_commits": 2433,
+      "prior_commits": 2296,
+      "commit_growth": 0.05966898954703833,
+      "human_authored_commits": 2322,
+      "non_bot_author_identities": 261,
+      "top_10_identity_share": 0.5443583118001722,
+      "current_label": "本期：2025-07 至 2026-06",
+      "prior_label": "上期：2024-07 至 2025-06"
+    },
+    "releases": {
+      "median_minor_release_gap_days": 70,
+      "latest_minor_release_gap_days": 69,
+      "release_count": 6
+    },
+    "github_live": {
+      "as_of": "2026-07-14",
+      "stars": 17100,
+      "forks": 4200,
+      "open_issues": 378,
+      "open_pull_requests": 640,
+      "latest_release": "0.18.0",
+      "latest_release_date": "2026-06-23"
+    }
+  },
+  "datasets": {
+    "monthly_commits": [
+      {
+        "month": "2023-01-01",
+        "month_label": "2023-01",
+        "commits": 5,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2023-02-01",
+        "month_label": "2023-02",
+        "commits": 16,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2023-03-01",
+        "month_label": "2023-03",
+        "commits": 53,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2023-04-01",
+        "month_label": "2023-04",
+        "commits": 67,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2023-05-01",
+        "month_label": "2023-05",
+        "commits": 131,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2023-06-01",
+        "month_label": "2023-06",
+        "commits": 73,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2023-07-01",
+        "month_label": "2023-07",
+        "commits": 144,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2023-08-01",
+        "month_label": "2023-08",
+        "commits": 207,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2023-09-01",
+        "month_label": "2023-09",
+        "commits": 203,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2023-10-01",
+        "month_label": "2023-10",
+        "commits": 462,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2023-11-01",
+        "month_label": "2023-11",
+        "commits": 177,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2023-12-01",
+        "month_label": "2023-12",
+        "commits": 109,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2024-01-01",
+        "month_label": "2024-01",
+        "commits": 233,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2024-02-01",
+        "month_label": "2024-02",
+        "commits": 85,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2024-03-01",
+        "month_label": "2024-03",
+        "commits": 233,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2024-04-01",
+        "month_label": "2024-04",
+        "commits": 211,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2024-05-01",
+        "month_label": "2024-05",
+        "commits": 132,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2024-06-01",
+        "month_label": "2024-06",
+        "commits": 184,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2024-07-01",
+        "month_label": "2024-07",
+        "commits": 237,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2024-08-01",
+        "month_label": "2024-08",
+        "commits": 199,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2024-09-01",
+        "month_label": "2024-09",
+        "commits": 208,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2024-10-01",
+        "month_label": "2024-10",
+        "commits": 142,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2024-11-01",
+        "month_label": "2024-11",
+        "commits": 186,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2024-12-01",
+        "month_label": "2024-12",
+        "commits": 94,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2025-01-01",
+        "month_label": "2025-01",
+        "commits": 138,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2025-02-01",
+        "month_label": "2025-02",
+        "commits": 200,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2025-03-01",
+        "month_label": "2025-03",
+        "commits": 241,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2025-04-01",
+        "month_label": "2025-04",
+        "commits": 336,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2025-05-01",
+        "month_label": "2025-05",
+        "commits": 143,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2025-06-01",
+        "month_label": "2025-06",
+        "commits": 172,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2025-07-01",
+        "month_label": "2025-07",
+        "commits": 213,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2025-08-01",
+        "month_label": "2025-08",
+        "commits": 165,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2025-09-01",
+        "month_label": "2025-09",
+        "commits": 176,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2025-10-01",
+        "month_label": "2025-10",
+        "commits": 196,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2025-11-01",
+        "month_label": "2025-11",
+        "commits": 167,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2025-12-01",
+        "month_label": "2025-12",
+        "commits": 162,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2026-01-01",
+        "month_label": "2026-01",
+        "commits": 254,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2026-02-01",
+        "month_label": "2026-02",
+        "commits": 239,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2026-03-01",
+        "month_label": "2026-03",
+        "commits": 234,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2026-04-01",
+        "month_label": "2026-04",
+        "commits": 226,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2026-05-01",
+        "month_label": "2026-05",
+        "commits": 204,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2026-06-01",
+        "month_label": "2026-06",
+        "commits": 201,
+        "period_status": "完整月"
+      },
+      {
+        "month": "2026-07-01",
+        "month_label": "2026-07",
+        "commits": 56,
+        "period_status": "月内截至 07-14"
+      }
+    ],
+    "area_comparison": [
+      {
+        "area": "测试与 CI",
+        "period": "本期：2025-07 至 2026-06",
+        "commits": 1376
+      },
+      {
+        "area": "测试与 CI",
+        "period": "上期：2024-07 至 2025-06",
+        "commits": 709
+      },
+      {
+        "area": "其他",
+        "period": "本期：2025-07 至 2026-06",
+        "commits": 460
+      },
+      {
+        "area": "其他",
+        "period": "上期：2024-07 至 2025-06",
+        "commits": 400
+      },
+      {
+        "area": "训练运行时",
+        "period": "本期：2025-07 至 2026-06",
+        "commits": 455
+      },
+      {
+        "area": "训练运行时",
+        "period": "上期：2024-07 至 2025-06",
+        "commits": 243
+      },
+      {
+        "area": "Transformer 与模型",
+        "period": "本期：2025-07 至 2026-06",
+        "commits": 429
+      },
+      {
+        "area": "Transformer 与模型",
+        "period": "上期：2024-07 至 2025-06",
+        "commits": 287
+      },
+      {
+        "area": "推理、RL 与重分片",
+        "period": "本期：2025-07 至 2026-06",
+        "commits": 355
+      },
+      {
+        "area": "推理、RL 与重分片",
+        "period": "上期：2024-07 至 2025-06",
+        "commits": 64
+      },
+      {
+        "area": "分布式与优化器",
+        "period": "本期：2025-07 至 2026-06",
+        "commits": 309
+      },
+      {
+        "area": "分布式与优化器",
+        "period": "上期：2024-07 至 2025-06",
+        "commits": 165
+      },
+      {
+        "area": "示例与文档",
+        "period": "本期：2025-07 至 2026-06",
+        "commits": 302
+      },
+      {
+        "area": "示例与文档",
+        "period": "上期：2024-07 至 2025-06",
+        "commits": 159
+      },
+      {
+        "area": "构建与工具",
+        "period": "本期：2025-07 至 2026-06",
+        "commits": 242
+      },
+      {
+        "area": "构建与工具",
+        "period": "上期：2024-07 至 2025-06",
+        "commits": 77
+      },
+      {
+        "area": "数据与检查点",
+        "period": "本期：2025-07 至 2026-06",
+        "commits": 139
+      },
+      {
+        "area": "数据与检查点",
+        "period": "上期：2024-07 至 2025-06",
+        "commits": 116
+      }
+    ],
+    "core_modules": [
+      {
+        "module": "inference",
+        "files": 94
+      },
+      {
+        "module": "models",
+        "files": 73
+      },
+      {
+        "module": "transformer",
+        "files": 48
+      },
+      {
+        "module": "core 根目录",
+        "files": 35
+      },
+      {
+        "module": "tokenizers",
+        "files": 33
+      },
+      {
+        "module": "distributed",
+        "files": 31
+      },
+      {
+        "module": "resharding",
+        "files": 31
+      },
+      {
+        "module": "dist_checkpointing",
+        "files": 21
+      },
+      {
+        "module": "ssm",
+        "files": 20
+      },
+      {
+        "module": "datasets",
+        "files": 19
+      },
+      {
+        "module": "export",
+        "files": 17
+      },
+      {
+        "module": "optimizer",
+        "files": 15
+      },
+      {
+        "module": "fusions",
+        "files": 12
+      },
+      {
+        "module": "post_training",
+        "files": 10
+      },
+      {
+        "module": "pipeline_parallel",
+        "files": 9
+      }
+    ],
+    "test_assets": [
+      {
+        "asset": "功能测试 golden JSON",
+        "count": 905,
+        "definition": "tests/ 下文件名以 golden_values 开头的 JSON"
+      },
+      {
+        "asset": "单元测试 Python 文件",
+        "count": 373,
+        "definition": "tests/unit_tests/**/*.py"
+      },
+      {
+        "asset": "功能测试 model_config",
+        "count": 326,
+        "definition": "每个功能测试用例的 model_config.yaml"
+      },
+      {
+        "asset": "共享测试 recipes",
+        "count": 46,
+        "definition": "tests/test_utils/recipes 下 YAML"
+      },
+      {
+        "asset": "GitHub Actions 工作流",
+        "count": 33,
+        "definition": ".github/workflows 下 YAML"
+      }
+    ],
+    "release_intervals": [
+      {
+        "version": "0.14.0",
+        "tag_date": "2025-10-08",
+        "days_since_previous_minor": 75,
+        "median_gap_days": 70,
+        "latest_gap_days": 69,
+        "stable_release": "0.18.0",
+        "main_version": "0.19.0"
+      },
+      {
+        "version": "0.15.0",
+        "tag_date": "2025-12-17",
+        "days_since_previous_minor": 70,
+        "median_gap_days": 70,
+        "latest_gap_days": 69,
+        "stable_release": "0.18.0",
+        "main_version": "0.19.0"
+      },
+      {
+        "version": "0.16.0",
+        "tag_date": "2026-02-26",
+        "days_since_previous_minor": 71,
+        "median_gap_days": 70,
+        "latest_gap_days": 69,
+        "stable_release": "0.18.0",
+        "main_version": "0.19.0"
+      },
+      {
+        "version": "0.17.0",
+        "tag_date": "2026-04-14",
+        "days_since_previous_minor": 47,
+        "median_gap_days": 70,
+        "latest_gap_days": 69,
+        "stable_release": "0.18.0",
+        "main_version": "0.19.0"
+      },
+      {
+        "version": "0.18.0",
+        "tag_date": "2026-06-22",
+        "days_since_previous_minor": 69,
+        "median_gap_days": 70,
+        "latest_gap_days": 69,
+        "stable_release": "0.18.0",
+        "main_version": "0.19.0"
+      }
+    ],
+    "contributors": [
+      {
+        "identity": "oliver könig",
+        "commits": 685,
+        "share_of_human_commits": 0.2950043066322136,
+        "non_bot_author_identities": 261,
+        "top_10_identity_share": 0.5443583118001722
+      },
+      {
+        "identity": "Teodor-Dumitru Ene",
+        "commits": 114,
+        "share_of_human_commits": 0.04909560723514212,
+        "non_bot_author_identities": 261,
+        "top_10_identity_share": 0.5443583118001722
+      },
+      {
+        "identity": "Charlie Truong",
+        "commits": 96,
+        "share_of_human_commits": 0.041343669250646,
+        "non_bot_author_identities": 261,
+        "top_10_identity_share": 0.5443583118001722
+      },
+      {
+        "identity": "Philip Petrakian",
+        "commits": 93,
+        "share_of_human_commits": 0.040051679586563305,
+        "non_bot_author_identities": 261,
+        "top_10_identity_share": 0.5443583118001722
+      },
+      {
+        "identity": "Keshav Santhanam",
+        "commits": 69,
+        "share_of_human_commits": 0.029715762273901807,
+        "non_bot_author_identities": 261,
+        "top_10_identity_share": 0.5443583118001722
+      },
+      {
+        "identity": "Dmytro Pykhtar",
+        "commits": 60,
+        "share_of_human_commits": 0.025839793281653745,
+        "non_bot_author_identities": 261,
+        "top_10_identity_share": 0.5443583118001722
+      },
+      {
+        "identity": "mathemakitten",
+        "commits": 41,
+        "share_of_human_commits": 0.01765719207579673,
+        "non_bot_author_identities": 261,
+        "top_10_identity_share": 0.5443583118001722
+      },
+      {
+        "identity": "Deepak Narayanan",
+        "commits": 37,
+        "share_of_human_commits": 0.015934539190353144,
+        "non_bot_author_identities": 261,
+        "top_10_identity_share": 0.5443583118001722
+      }
+    ],
+    "top_level_footprint": [
+      {
+        "area": "tests",
+        "tracked_files": 1734,
+        "code_lines": 148343,
+        "reviewable_text_lines": 177202
+      },
+      {
+        "area": "megatron",
+        "tracked_files": 579,
+        "code_lines": 205920,
+        "reviewable_text_lines": 208456
+      },
+      {
+        "area": "examples",
+        "tracked_files": 275,
+        "code_lines": 21334,
+        "reviewable_text_lines": 33155
+      },
+      {
+        "area": "docs",
+        "tracked_files": 84,
+        "code_lines": 206,
+        "reviewable_text_lines": 5146
+      },
+      {
+        "area": "tools",
+        "tracked_files": 55,
+        "code_lines": 10717,
+        "reviewable_text_lines": 11494
+      },
+      {
+        "area": ".github",
+        "tracked_files": 50,
+        "code_lines": 1656,
+        "reviewable_text_lines": 8195
+      },
+      {
+        "area": "skills",
+        "tracked_files": 48,
+        "code_lines": 0,
+        "reviewable_text_lines": 3437
+      },
+      {
+        "area": ".gitlab",
+        "tracked_files": 10,
+        "code_lines": 208,
+        "reviewable_text_lines": 2075
+      },
+      {
+        "area": "docker",
+        "tracked_files": 10,
+        "code_lines": 0,
+        "reviewable_text_lines": 212
+      },
+      {
+        "area": "images",
+        "tracked_files": 3,
+        "code_lines": 0,
+        "reviewable_text_lines": 0
+      },
+      {
+        "area": "tasks",
+        "tracked_files": 3,
+        "code_lines": 592,
+        "reviewable_text_lines": 592
+      },
+      {
+        "area": ".claude",
+        "tracked_files": 2,
+        "code_lines": 0,
+        "reviewable_text_lines": 0
+      },
+      {
+        "area": ".agents",
+        "tracked_files": 1,
+        "code_lines": 0,
+        "reviewable_text_lines": 0
+      },
+      {
+        "area": ".cursorrules",
+        "tracked_files": 1,
+        "code_lines": 0,
+        "reviewable_text_lines": 0
+      },
+      {
+        "area": ".gitignore",
+        "tracked_files": 1,
+        "code_lines": 0,
+        "reviewable_text_lines": 0
+      },
+      {
+        "area": ".gitlab-ci.yml",
+        "tracked_files": 1,
+        "code_lines": 0,
+        "reviewable_text_lines": 284
+      },
+      {
+        "area": ".pre-commit-config.yaml",
+        "tracked_files": 1,
+        "code_lines": 0,
+        "reviewable_text_lines": 17
+      },
+      {
+        "area": ".pylintrc",
+        "tracked_files": 1,
+        "code_lines": 0,
+        "reviewable_text_lines": 0
+      },
+      {
+        "area": ".python-version",
+        "tracked_files": 1,
+        "code_lines": 0,
+        "reviewable_text_lines": 0
+      },
+      {
+        "area": "AGENTS.md",
+        "tracked_files": 1,
+        "code_lines": 0,
+        "reviewable_text_lines": 51
+      },
+      {
+        "area": "CLAUDE.md",
+        "tracked_files": 1,
+        "code_lines": 0,
+        "reviewable_text_lines": 51
+      },
+      {
+        "area": "CONTRIBUTING.md",
+        "tracked_files": 1,
+        "code_lines": 0,
+        "reviewable_text_lines": 3
+      },
+      {
+        "area": "LICENSE",
+        "tracked_files": 1,
+        "code_lines": 0,
+        "reviewable_text_lines": 0
+      },
+      {
+        "area": "MANIFEST.in",
+        "tracked_files": 1,
+        "code_lines": 0,
+        "reviewable_text_lines": 0
+      },
+      {
+        "area": "README.md",
+        "tracked_files": 1,
+        "code_lines": 0,
+        "reviewable_text_lines": 160
+      },
+      {
+        "area": "SECURITY.md",
+        "tracked_files": 1,
+        "code_lines": 0,
+        "reviewable_text_lines": 25
+      },
+      {
+        "area": "codecov.yml",
+        "tracked_files": 1,
+        "code_lines": 0,
+        "reviewable_text_lines": 14
+      },
+      {
+        "area": "gpt_builders.py",
+        "tracked_files": 1,
+        "code_lines": 148,
+        "reviewable_text_lines": 148
+      },
+      {
+        "area": "greptile.json",
+        "tracked_files": 1,
+        "code_lines": 0,
+        "reviewable_text_lines": 0
+      },
+      {
+        "area": "hybrid_builders.py",
+        "tracked_files": 1,
+        "code_lines": 53,
+        "reviewable_text_lines": 53
+      },
+      {
+        "area": "mamba_builders.py",
+        "tracked_files": 1,
+        "code_lines": 15,
+        "reviewable_text_lines": 15
+      },
+      {
+        "area": "model_provider.py",
+        "tracked_files": 1,
+        "code_lines": 68,
+        "reviewable_text_lines": 68
+      },
+      {
+        "area": "pretrain_gpt.py",
+        "tracked_files": 1,
+        "code_lines": 516,
+        "reviewable_text_lines": 516
+      },
+      {
+        "area": "pretrain_hybrid.py",
+        "tracked_files": 1,
+        "code_lines": 461,
+        "reviewable_text_lines": 461
+      },
+      {
+        "area": "pretrain_mamba.py",
+        "tracked_files": 1,
+        "code_lines": 19,
+        "reviewable_text_lines": 19
+      },
+      {
+        "area": "pretrain_vlm.py",
+        "tracked_files": 1,
+        "code_lines": 488,
+        "reviewable_text_lines": 488
+      },
+      {
+        "area": "pyproject.toml",
+        "tracked_files": 1,
+        "code_lines": 0,
+        "reviewable_text_lines": 315
+      },
+      {
+        "area": "scripts",
+        "tracked_files": 1,
+        "code_lines": 382,
+        "reviewable_text_lines": 382
+      },
+      {
+        "area": "setup.py",
+        "tracked_files": 1,
+        "code_lines": 16,
+        "reviewable_text_lines": 16
+      },
+      {
+        "area": "train_rl.py",
+        "tracked_files": 1,
+        "code_lines": 429,
+        "reviewable_text_lines": 429
+      },
+      {
+        "area": "uv.lock",
+        "tracked_files": 1,
+        "code_lines": 0,
+        "reviewable_text_lines": 0
+      }
+    ],
+    "release_layers": [
+      {
+        "layer": "稳定发布",
+        "version": "Megatron Core 0.18.0",
+        "as_of": "2026-06-23",
+        "meaning": "面向使用者的最近正式版本；适合作为可复现依赖边界"
+      },
+      {
+        "layer": "本地 main 快照",
+        "version": "0.19.0 @ 48a887fec",
+        "as_of": "2026-07-10",
+        "meaning": "已进入下一版本周期，不应与 0.18.0 的稳定能力清单混用"
+      },
+      {
+        "layer": "dev / tracker",
+        "version": "按能力逐项 Ready in Dev / In progress",
+        "as_of": "2026-07-14",
+        "meaning": "路线图状态，不等于 main 已稳定，也不等于正式发布"
+      }
+    ],
+    "roadmap": [
+      {
+        "theme": "MoE 与新模型架构",
+        "current_status": "DeepSeek/Qwen/Kimi/Mixtral 已形成主线能力；DeepSeek-V4 组件分阶段进入 dev",
+        "evidence": "#4815、#4468",
+        "next_6_12_months": "长上下文、FP4/FP8、Muon 与专用融合继续成熟",
+        "confidence": "高：官方 tracker"
+      },
+      {
+        "theme": "并行与通信重叠",
+        "current_status": "FSDP、A2A、DeepEP、NCCL EP、动态 CP 并行推进",
+        "evidence": "#4815",
+        "next_6_12_months": "围绕 Blackwell 的吞吐、显存与扩展效率继续优化",
+        "confidence": "高：官方季度路线图"
+      },
+      {
+        "theme": "配置与进程组显式化",
+        "current_status": "正在减少全局状态，并向显式配置/ProcessGroupCollection 迁移",
+        "evidence": "#4003 与仓库贡献约束",
+        "next_6_12_months": "配置统一、训练循环模块化、库边界更清晰",
+        "confidence": "中高：路线图 + 代码约束"
+      },
+      {
+        "theme": "训练—推理—后训练平台化",
+        "current_status": "Core 已覆盖训练、推理、重分片、后训练和 RL，但成熟度不完全一致",
+        "evidence": "本地模块结构与近期变更",
+        "next_6_12_months": "跨阶段模型/检查点衔接和支持等级将成为治理重点",
+        "confidence": "中：基于结构与趋势推断"
+      },
+      {
+        "theme": "Bridge 与生态收敛",
+        "current_status": "官方路线图要求与 Bridge 配置统一；新模型示例已通过 Bridge 暴露",
+        "evidence": "#4003、#4468",
+        "next_6_12_months": "用户入口可能进一步从底层参数堆栈迁向可组合配置与配方",
+        "confidence": "中高：路线图 + 示例"
+      }
+    ]
+  }
+}
